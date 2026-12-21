@@ -1,0 +1,3324 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Malaysia Energy Pulse | Data Engineering Portfolio Guide</title>
+<meta name="description" content="Step-by-step study guide and tracker for an end-to-end data engineering portfolio project: Python, PostgreSQL, dbt, Airflow, Docker, GitHub Actions and Power BI.">
+<script>
+(function () {
+  var t = null;
+  try { t = window.localStorage.getItem('energyPulseGuide.theme'); } catch (e) { t = null; }
+  if (t !== 'light' && t !== 'dark') {
+    t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+  }
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  html[data-theme="dark"] {
+    --c-bg: #0b1020; --c-panel: #111830; --c-panel2: #0d1428; --c-border: #1f2b47;
+    --c-text: #e6e9f2; --c-muted: #97a3bb; --c-accent: #22d3ee; --c-accent-soft: rgba(34,211,238,.12);
+    --c-accent2: #a78bfa; --c-accent2-soft: rgba(167,139,250,.12); --c-success: #34d399; --c-success-soft: rgba(52,211,153,.12);
+    --c-warn: #fbbf24; --c-warn-soft: rgba(251,191,36,.12); --c-hover: #18213d;
+    --c-bronze: #e08a2c; --c-silver: #a3b1c6; --c-gold: #eab308; color-scheme: dark;
+  }
+  html[data-theme="light"] {
+    --c-bg: #f4f6fb; --c-panel: #ffffff; --c-panel2: #eef2f8; --c-border: #dbe2ee;
+    --c-text: #0f172a; --c-muted: #4f5d76; --c-accent: #0e7490; --c-accent-soft: rgba(14,116,144,.10);
+    --c-accent2: #6d28d9; --c-accent2-soft: rgba(109,40,217,.08); --c-success: #047857; --c-success-soft: rgba(4,120,87,.10);
+    --c-warn: #b45309; --c-warn-soft: rgba(180,83,9,.10); --c-hover: #e9eef7;
+    --c-bronze: #b45309; --c-silver: #64748b; --c-gold: #a16207; color-scheme: light;
+  }
+  html body {
+    margin: 0; background: var(--c-bg); color: var(--c-text);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  [hidden] { display: none !important; }
+  a { color: var(--c-accent); }
+  code, pre, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+  :not(pre) > code { background: var(--c-panel2); border: 1px solid var(--c-border); padding: 1px 6px; border-radius: 6px; font-size: .86em; word-break: break-word; }
+  .muted { color: var(--c-muted); }
+  .accent { color: var(--c-accent); }
+  .panel { background: var(--c-panel); border: 1px solid var(--c-border); border-radius: 14px; }
+  .panel2 { background: var(--c-panel2); border: 1px solid var(--c-border); border-radius: 12px; }
+  .eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--c-accent); font-weight: 700; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--c-border); background: var(--c-panel2); color: var(--c-text); white-space: nowrap; }
+  .chip-accent { border-color: transparent; background: var(--c-accent-soft); color: var(--c-accent); }
+  .chip-success { border-color: transparent; background: var(--c-success-soft); color: var(--c-success); }
+  .chip-warn { border-color: transparent; background: var(--c-warn-soft); color: var(--c-warn); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--c-border); background: var(--c-panel2); color: var(--c-text); cursor: pointer; transition: background .15s, border-color .15s; }
+  .btn:hover { background: var(--c-hover); border-color: var(--c-accent); }
+  .btn:focus-visible, .nav-link:focus-visible, .file-btn:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+  .btn-primary { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-bg); }
+  .btn-primary:hover { filter: brightness(1.08); background: var(--c-accent); }
+  .btn-sm { padding: 4px 9px; font-size: 12px; border-radius: 8px; }
+  .btn-danger-armed { border-color: #ef4444 !important; color: #ef4444 !important; }
+  .icon { width: 18px; height: 18px; flex-shrink: 0; }
+
+  /* Layout */
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar { width: 280px; background: var(--c-panel); border-right: 1px solid var(--c-border); display: flex; flex-direction: column; z-index: 50; }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  @media (max-width: 1023.98px) {
+    .sidebar { position: fixed; top: 0; bottom: 0; left: 0; transform: translateX(-102%); transition: transform .22s ease; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
+    .sidebar.open { transform: translateX(0); }
+    .only-desktop { display: none !important; }
+  }
+  @media (min-width: 1024px) {
+    .sidebar { position: sticky; top: 0; height: 100vh; align-self: flex-start; }
+    .only-mobile { display: none !important; }
+  }
+  .overlay { position: fixed; inset: 0; background: rgba(2,6,23,.55); z-index: 45; }
+  .topbar { position: sticky; top: 0; z-index: 30; background: var(--c-bg); background: color-mix(in srgb, var(--c-bg) 88%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--c-border); }
+  .nav-link { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 8px 12px; border-radius: 10px; color: var(--c-muted); font-size: 14px; font-weight: 500; background: transparent; border: 0; cursor: pointer; }
+  .nav-link:hover { background: var(--c-hover); color: var(--c-text); }
+  .nav-link.active { background: var(--c-accent-soft); color: var(--c-accent); }
+  .progress-track { height: 8px; background: var(--c-panel2); border: 1px solid var(--c-border); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--c-accent), var(--c-accent2)); border-radius: 999px; width: 0; transition: width .35s ease; }
+
+  /* Callouts */
+  .callout { border: 1px solid var(--c-border); border-left-width: 4px; border-radius: 12px; padding: 12px 14px; background: var(--c-panel); }
+  .callout-hm { border-left-color: var(--c-accent2); background: var(--c-accent2-soft); }
+  .callout-tip { border-left-color: var(--c-success); background: var(--c-success-soft); }
+  .callout-warn { border-left-color: var(--c-warn); background: var(--c-warn-soft); }
+  .callout-title { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+
+  /* Code */
+  .codeblock { border: 1px solid var(--c-border); border-radius: 12px; overflow: hidden; background: #0d1117; }
+  .code-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px 7px 14px; background: #161b22; border-bottom: 1px solid #30363d; color: #c9d1d9; font-size: 12.5px; }
+  .code-head .btn { background: #21262d; border-color: #30363d; color: #c9d1d9; }
+  .code-head .btn:hover { border-color: #58a6ff; background: #30363d; }
+  pre.code { margin: 0; padding: 14px 16px; overflow: auto; color: #e6edf3; font-size: 12.8px; line-height: 1.6; tab-size: 4; white-space: pre; }
+  pre.code.capped { max-height: 520px; }
+  .tok-c { color: #8b949e; font-style: italic; }
+  .tok-s { color: #a5d6ff; }
+  .tok-j { color: #d2a8ff; }
+  .tok-k { color: #ff7b72; }
+  .tok-key { color: #7ee787; }
+
+  /* Tasks */
+  .task { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; border: 1px solid transparent; cursor: pointer; }
+  .task:hover { background: var(--c-hover); }
+  .task input[type="checkbox"] { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--c-accent); cursor: pointer; flex-shrink: 0; }
+  .task.done .task-text { color: var(--c-muted); text-decoration: line-through; text-decoration-color: var(--c-muted); }
+  .task.flash { animation: flash 1.6s ease; }
+  @keyframes flash { 0%, 60% { border-color: var(--c-accent); background: var(--c-accent-soft); } 100% { border-color: transparent; background: transparent; } }
+  .phase-head { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 16px 18px; background: transparent; border: 0; color: var(--c-text); cursor: pointer; }
+  .phase-num { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; background: var(--c-accent-soft); color: var(--c-accent); flex-shrink: 0; }
+  .phase-num.complete { background: var(--c-success-soft); color: var(--c-success); }
+  .chev { transition: transform .2s; }
+  .phase.open .chev { transform: rotate(180deg); }
+  textarea.notes { width: 100%; min-height: 84px; resize: vertical; background: var(--c-panel2); color: var(--c-text); border: 1px solid var(--c-border); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; }
+  textarea.notes:focus { outline: 2px solid var(--c-accent); outline-offset: 1px; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--c-border); border-radius: 12px; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 640px; }
+  table.data th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--c-muted); background: var(--c-panel2); padding: 10px 12px; border-bottom: 1px solid var(--c-border); }
+  table.data td { padding: 10px 12px; border-bottom: 1px solid var(--c-border); vertical-align: top; }
+  table.data tr:last-child td { border-bottom: 0; }
+
+  /* Architecture SVG */
+  .arch-wrap { overflow-x: auto; }
+  .arch-svg { width: 100%; min-width: 960px; height: auto; display: block; }
+  .arch-svg text { fill: var(--c-text); font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif; }
+  .arch-svg .t-title { font-size: 15px; font-weight: 700; }
+  .arch-svg .t-sub { font-size: 12.5px; fill: var(--c-muted); }
+  .arch-svg .t-label { font-size: 12.5px; font-weight: 600; fill: var(--c-muted); }
+  .arch-node { cursor: pointer; }
+  .arch-node rect.node { fill: var(--c-panel2); stroke-width: 1.6; transition: stroke-width .15s, fill .15s; }
+  .arch-node:hover rect.node, .arch-node:focus rect.node { stroke-width: 3; outline: none; }
+  .arch-node:focus { outline: none; }
+  .arch-node.selected rect.node { stroke-width: 3.2; fill: var(--c-hover); }
+  .arch-svg .container { fill: none; stroke: var(--c-border); stroke-width: 1.6; stroke-dasharray: 6 5; }
+  .arch-svg .flow { stroke: var(--c-accent); stroke-width: 2.2; fill: none; }
+  .arch-svg .ctrl { stroke: var(--c-accent2); stroke-width: 1.8; stroke-dasharray: 5 4; fill: none; }
+
+  /* Code layout */
+  .code-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  @media (min-width: 1024px) { .code-layout { grid-template-columns: 280px minmax(0, 1fr); } }
+  .file-btn { display: block; width: 100%; text-align: left; padding: 6px 10px; border-radius: 8px; font-size: 13px; color: var(--c-muted); background: transparent; border: 0; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-btn:hover { background: var(--c-hover); color: var(--c-text); }
+  .file-btn.active { background: var(--c-accent-soft); color: var(--c-accent); font-weight: 600; }
+  select.input { width: 100%; background: var(--c-panel2); color: var(--c-text); border: 1px solid var(--c-border); border-radius: 10px; padding: 9px 10px; font-size: 14px; }
+
+  details.qa { border: 1px solid var(--c-border); border-radius: 12px; background: var(--c-panel); }
+  details.qa > summary { cursor: pointer; padding: 12px 16px; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+  details.qa > summary::-webkit-details-marker { display: none; }
+  details.qa[open] > summary { border-bottom: 1px solid var(--c-border); }
+  details.qa > summary::after { content: "+"; color: var(--c-accent); font-weight: 800; }
+  details.qa[open] > summary::after { content: "\2212"; }
+
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px); opacity: 0; background: var(--c-text); color: var(--c-bg); padding: 9px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 600; z-index: 100; transition: opacity .2s, transform .2s; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .wire { background: var(--c-panel2); border: 1px dashed var(--c-border); border-radius: 8px; padding: 8px; font-size: 12px; color: var(--c-muted); display: flex; align-items: center; justify-content: center; text-align: center; }
+  .layer-dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; }
+  .star-col { font-size: 12.5px; padding: 3px 0; border-bottom: 1px dashed var(--c-border); display: flex; justify-content: space-between; gap: 8px; }
+  .star-col:last-child { border-bottom: 0; }
+  .prose-list li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<noscript><div style="padding:16px;background:#fbbf24;color:#000">This guide needs JavaScript enabled for navigation, checklists and copy buttons.</div></noscript>
+
+<div class="layout">
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside id="sidebar" class="sidebar" aria-label="Guide navigation">
+    <div class="p-5 pb-4" style="border-bottom:1px solid var(--c-border)">
+      <div class="flex items-center gap-3">
+        <div class="grid place-items-center rounded-xl shrink-0" style="width:40px;height:40px;background:linear-gradient(135deg,var(--c-accent),var(--c-accent2));color:var(--c-bg)">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg>
+        </div>
+        <div class="min-w-0">
+          <div class="font-bold leading-tight">Malaysia Energy Pulse</div>
+          <div class="text-xs muted">DE Portfolio Guide &amp; Tracker</div>
+        </div>
+        <button class="btn btn-sm only-mobile ml-auto" data-action="close-sidebar" aria-label="Close menu">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="mt-4">
+        <div class="flex justify-between text-xs mb-1"><span class="muted">Build progress</span><span id="sb-progress-text" class="font-semibold mono">0%</span></div>
+        <div class="progress-track"><div id="sb-progress-bar" class="progress-fill"></div></div>
+        <div id="sb-progress-sub" class="text-xs muted mt-1">0 of 0 tasks</div>
+      </div>
+    </div>
+    <nav class="p-3 flex-1 overflow-y-auto space-y-1" id="nav">
+      <button class="nav-link" data-nav="overview"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Overview</button>
+      <button class="nav-link" data-nav="project"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Project &amp; Datasets</button>
+      <button class="nav-link" data-nav="architecture"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7.3 11l9.4-4.8M7.3 13l9.4 4.8"/></svg>Architecture</button>
+      <button class="nav-link" data-nav="roadmap"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l2 2 4-4M3 14l2 2 4-4"/><path d="M13 6h8M13 14h8M13 20h8"/></svg>Roadmap &amp; Checklist</button>
+      <button class="nav-link" data-nav="repo"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>Repo Structure</button>
+      <button class="nav-link" data-nav="code"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg>Code Templates</button>
+      <button class="nav-link" data-nav="powerbi"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="16" y="3" width="4" height="17" rx="1"/></svg>Power BI Layer</button>
+      <button class="nav-link" data-nav="career"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>Career Kit</button>
+    </nav>
+    <div class="p-4 space-y-2" style="border-top:1px solid var(--c-border)">
+      <div class="grid grid-cols-2 gap-2">
+        <button class="btn btn-sm" data-action="export">Export progress</button>
+        <button class="btn btn-sm" data-action="import">Import progress</button>
+      </div>
+      <button class="btn btn-sm w-full" id="reset-btn" data-action="reset">Reset progress</button>
+      <input type="file" id="import-file" accept="application/json,.json" hidden>
+      <div id="save-status" class="text-xs muted text-center"></div>
+    </div>
+  </aside>
+  <div id="overlay" class="overlay" hidden data-action="close-sidebar"></div>
+
+  <!-- ===================== MAIN ===================== -->
+  <div class="main">
+    <header class="topbar">
+      <div class="flex items-center gap-3 px-4 sm:px-6 py-3">
+        <button class="btn btn-sm only-mobile" data-action="open-sidebar" aria-label="Open menu">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="min-w-0 flex-1">
+          <div id="topbar-title" class="font-semibold truncate">Overview</div>
+        </div>
+        <span id="topbar-progress" class="chip chip-accent mono">0%</span>
+        <button class="btn btn-sm" data-action="toggle-theme" aria-label="Toggle dark or light theme" title="Toggle theme">
+          <svg id="icon-sun" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg id="icon-moon" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="px-4 sm:px-6 lg:px-10 py-6 sm:py-8 w-full max-w-6xl mx-auto">
+
+      <!-- ===================== OVERVIEW ===================== -->
+      <section data-section="overview" aria-label="Overview">
+        <div class="panel p-6 sm:p-8 relative overflow-hidden">
+          <div class="eyebrow mb-2">Portfolio project blueprint &middot; Oil &amp; Gas &times; Malaysian economy</div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold leading-tight">Malaysia Energy Pulse: <span class="accent">Oil-to-Pump</span> Price Pass-Through Pipeline</h1>
+          <p class="mt-3 muted max-w-3xl">An end-to-end ELT pipeline that ingests global crude oil prices, the ringgit exchange rate, Malaysian weekly pump prices and DOSM inflation data, models them into a tested star schema with dbt, orchestrates everything with Airflow in Docker, ships through GitHub Actions CI/CD, and ends in a Power BI dashboard, which is where your BI strengths come in.</p>
+          <div class="flex flex-wrap gap-2 mt-5">
+            <span class="chip">Python &middot; Polars</span><span class="chip">PostgreSQL 16</span><span class="chip">Medallion + Star Schema</span><span class="chip">dbt-core 1.9</span><span class="chip">Apache Airflow 3</span><span class="chip">Docker Compose</span><span class="chip">GitHub Actions</span><span class="chip">SQLFluff &middot; Flake8 &middot; pytest</span><span class="chip">Power BI</span>
+          </div>
+          <div class="flex flex-wrap gap-2 mt-6">
+            <button class="btn btn-primary" data-goto="roadmap">Open the roadmap</button>
+            <button class="btn" data-goto="architecture">See the architecture</button>
+            <button class="btn" data-goto="code">Grab starter code</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-4">
+          <div class="panel p-5 flex items-center gap-5">
+            <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true" class="shrink-0">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="var(--c-panel2)" stroke-width="12"/>
+              <circle id="ring" cx="60" cy="60" r="52" fill="none" stroke="var(--c-accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset .5s ease"/>
+              <text id="ring-text" x="60" y="66" text-anchor="middle" style="fill:var(--c-text);font-size:22px;font-weight:800">0%</text>
+            </svg>
+            <div class="min-w-0">
+              <div class="text-sm muted">Overall progress</div>
+              <div id="ov-count" class="text-xl font-bold">0 / 0 tasks</div>
+              <div id="ov-phases" class="text-sm muted">0 of 8 phases complete</div>
+            </div>
+          </div>
+          <div class="panel p-5 lg:col-span-2">
+            <div class="text-sm muted mb-1">Next up</div>
+            <div id="next-task" class="font-semibold">Loading&hellip;</div>
+            <div id="next-phase" class="text-sm muted mt-1"></div>
+            <button id="next-btn" class="btn btn-sm mt-3" data-goto="roadmap">Go to task</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+          <div class="panel p-5">
+            <div class="font-bold mb-2">Why this project gets interviews</div>
+            <ul class="text-sm muted space-y-2 list-disc pl-5 prose-list">
+              <li><b style="color:var(--c-text)">Domain fit:</b> oil prices, subsidies and inflation matter to O&amp;G companies, banks and policy teams in Malaysia.</li>
+              <li><b style="color:var(--c-text)">Full modern stack:</b> ingestion, warehouse, dbt, orchestration, containers, CI/CD and BI in one repo.</li>
+              <li><b style="color:var(--c-text)">Your differentiator:</b> most junior DE portfolios stop at the warehouse. You finish with a dashboard that answers a real business question.</li>
+            </ul>
+          </div>
+          <div class="panel p-5">
+            <div class="font-bold mb-2">Time budget</div>
+            <ul class="text-sm muted space-y-2 list-disc pl-5 prose-list">
+              <li><b style="color:var(--c-text)">~10 weeks</b> at 10&ndash;12 hrs/week (part-time while job hunting).</li>
+              <li><b style="color:var(--c-text)">$0 cost:</b> every tool is open-source or free tier and runs locally on Windows.</li>
+              <li><b style="color:var(--c-text)">Hardware:</b> 16 GB RAM recommended for Docker + Airflow (8 GB works if you run the warehouse only).</li>
+            </ul>
+          </div>
+          <div class="panel p-5">
+            <div class="font-bold mb-2">Senior DE rules of the build</div>
+            <ol class="text-sm muted space-y-2 list-decimal pl-5 prose-list">
+              <li>Commit small, commit often, and use PRs even when you work alone.</li>
+              <li>Every layer has a written contract.</li>
+              <li>Re-running a pipeline must never duplicate data.</li>
+              <li>Write tests before you write the dashboard.</li>
+              <li>Treat your README as the first interview.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="panel p-5 mt-4">
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <div class="font-bold">Phase timeline</div>
+            <span class="text-xs muted">Click a phase to jump in</span>
+          </div>
+          <div id="ov-timeline" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        </div>
+
+        <div class="callout callout-hm mt-4">
+          <div class="callout-title">Hiring manager lens</div>
+          <div class="text-sm">When I screen junior DE portfolios, I spend about 90 seconds per repo. I look for: (1) a README with a clear business problem and an architecture diagram, (2) a CI badge that is green, (3) tests, (4) a commit history that shows iteration, and (5) evidence you understand <i>why</i> each tool exists. This guide is structured so you produce all five.</div>
+        </div>
+      </section>
+
+      <!-- ===================== PROJECT & DATASETS ===================== -->
+      <section data-section="project" aria-label="Project and datasets" hidden>
+        <div class="eyebrow">Project &amp; Datasets</div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">The business problem your pipeline solves</h1>
+        <p class="muted mt-2 max-w-3xl">Malaysia floats RON97 weekly under the Automatic Pricing Mechanism (APM), rationalised diesel subsidies in Peninsular Malaysia in June 2024, and moved RON95 to a targeted-subsidy model (BUDI95) in late 2025. Downstream O&amp;G pricing teams, bank economists and policy analysts all need a <b>reliable, automated, tested</b> view of how global oil and FX shocks reach the pump and household inflation. Right now that work is often done in spreadsheets that someone refreshes by hand.</p>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-6">
+          <div class="panel p-5">
+            <div class="font-bold mb-3">Business questions (your dashboard must answer these)</div>
+            <ol class="list-decimal pl-5 text-sm space-y-2 prose-list">
+              <li>How much of a Brent crude or USD/MYR movement passes through to <b>RON97 and diesel</b> pump prices, and with what lag?</li>
+              <li>What is the monthly <b>spread between pump price and crude cost per litre</b>? This is a proxy for refining, logistics, margins, taxes and subsidy.</li>
+              <li>How did the <b>June 2024 diesel rationalisation</b> change the diesel spread?</li>
+              <li>How does <b>Transport CPI</b> (division 07) respond compared with headline CPI?</li>
+              <li>How wide is the <b>RON97 vs RON95 gap</b>? Use it as a proxy for subsidy pressure.</li>
+            </ol>
+          </div>
+          <div class="panel p-5">
+            <div class="font-bold mb-3">Stakeholders &amp; KPIs</div>
+            <div class="text-sm space-y-3">
+              <div><span class="chip chip-accent">Downstream O&amp;G</span> <span class="muted">Fuel retail pricing analysts tracking crude cost vs pump price.</span></div>
+              <div><span class="chip chip-accent">Banking</span> <span class="muted">Bank research &amp; treasury teams building inflation and FX outlooks.</span></div>
+              <div><span class="chip chip-accent">Policy</span> <span class="muted">Analysts monitoring subsidy reform impact on households.</span></div>
+            </div>
+            <div class="mt-4 text-sm font-semibold">Gold-layer KPIs</div>
+            <div class="flex flex-wrap gap-2 mt-2">
+              <span class="chip">Crude cost (RM/litre)</span><span class="chip">RON97 spread over crude</span><span class="chip">Diesel spread over crude</span><span class="chip">RON97&ndash;RON95 gap</span><span class="chip">Brent MoM %</span><span class="chip">Transport CPI YoY %</span>
+            </div>
+            <div class="callout callout-tip mt-4 text-sm">
+              <div class="callout-title">Crude cost per litre formula</div>
+              <code>crude_cost_rm_per_litre = brent_usd_per_bbl &times; myr_per_usd &divide; 158.987</code> (1 barrel = 158.987 litres)
+            </div>
+          </div>
+        </div>
+
+        <h2 class="text-xl font-bold mt-8 mb-1">Core datasets (all free, no API key required)</h2>
+        <p class="text-sm muted mb-4">The ingestion script downloads the bulk Parquet/CSV files. Use the JSON APIs first to explore the data, which also gives you something concrete to talk about in interviews.</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <article class="panel p-5">
+            <div class="flex items-start justify-between gap-2"><div class="font-bold">1. Weekly Fuel Prices</div><span class="chip chip-success">Weekly</span></div>
+            <div class="text-xs muted mt-1">Publisher: data.gov.my (Malaysia's official open data portal)</div>
+            <ul class="text-sm mt-3 space-y-1">
+              <li><span class="muted">Catalogue ID:</span> <code>fuelprice</code></li>
+              <li><span class="muted">Bulk file:</span> <code>https://storage.data.gov.my/commodities/fuelprice.parquet</code></li>
+              <li><span class="muted">Explore API:</span> <code>https://api.data.gov.my/data-catalogue?id=fuelprice&amp;limit=5</code></li>
+              <li><span class="muted">Key columns:</span> <code>date</code>, <code>series_type</code> (level / change_weekly), <code>ron95</code>, <code>ron97</code>, <code>diesel</code>, <code>diesel_eastmsia</code></li>
+              <li><span class="muted">Role:</span> core fact for pump prices (RM/litre)</li>
+            </ul>
+          </article>
+          <article class="panel p-5">
+            <div class="flex items-start justify-between gap-2"><div class="font-bold">2. CPI by Division (2-digit)</div><span class="chip chip-success">Monthly</span></div>
+            <div class="text-xs muted mt-1">Publisher: Department of Statistics Malaysia, OpenDOSM</div>
+            <ul class="text-sm mt-3 space-y-1">
+              <li><span class="muted">Catalogue ID:</span> <code>cpi_2d</code> (search "Consumer Price Index by Division")</li>
+              <li><span class="muted">Bulk file:</span> <code>https://storage.dosm.gov.my/cpi/cpi_2d.parquet</code></li>
+              <li><span class="muted">Explore API:</span> <code>https://api.data.gov.my/opendosm?id=cpi_2d&amp;limit=5</code></li>
+              <li><span class="muted">Key columns:</span> <code>date</code>, <code>division</code> (overall, 01&ndash;13), <code>index</code></li>
+              <li><span class="muted">Role:</span> inflation impact; division <code>07</code> = Transport</li>
+            </ul>
+          </article>
+          <article class="panel p-5">
+            <div class="flex items-start justify-between gap-2"><div class="font-bold">3. Brent Crude Spot Price</div><span class="chip chip-success">Daily</span></div>
+            <div class="text-xs muted mt-1">Publisher: U.S. EIA, distributed via FRED (St. Louis Fed)</div>
+            <ul class="text-sm mt-3 space-y-1">
+              <li><span class="muted">Series:</span> <code>DCOILBRENTEU</code> (USD per barrel)</li>
+              <li><span class="muted">CSV (no key):</span> <code>https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILBRENTEU</code></li>
+              <li><span class="muted">Kaggle alternative:</span> search <b>"Brent Oil Prices"</b> (daily, 1987&ndash;2022) for offline/backfill practice</li>
+              <li><span class="muted">Role:</span> global crude benchmark (Malaysian crudes price off Brent)</li>
+            </ul>
+          </article>
+          <article class="panel p-5">
+            <div class="flex items-start justify-between gap-2"><div class="font-bold">4. USD/MYR Exchange Rate</div><span class="chip chip-success">Daily</span></div>
+            <div class="text-xs muted mt-1">Publisher: Federal Reserve H.10, distributed via FRED</div>
+            <ul class="text-sm mt-3 space-y-1">
+              <li><span class="muted">Series:</span> <code>DEXMAUS</code> (Malaysian ringgit per 1 USD)</li>
+              <li><span class="muted">CSV (no key):</span> <code>https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXMAUS</code></li>
+              <li><span class="muted">Local alternative:</span> BNM OpenAPI <code>https://api.bnm.gov.my/public/exchange-rate</code> (header <code>Accept: application/vnd.BNM.API.v1+json</code>)</li>
+              <li><span class="muted">Role:</span> converts USD crude cost into ringgit</li>
+            </ul>
+          </article>
+        </div>
+
+        <h2 class="text-xl font-bold mt-8 mb-3">Stretch datasets (add after the core pipeline is green)</h2>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Dataset</th><th>Where / search term</th><th>What it adds</th></tr></thead>
+            <tbody>
+              <tr><td>GDP by economic activity (quarterly)</td><td>OpenDOSM catalogue: search <b>"GDP by Kind of Economic Activity"</b> (e.g. <code>gdp_qtr_real_supply</code>)</td><td>Mining &amp; quarrying (O&amp;G) share of GDP; adds a quarterly grain to your model</td></tr>
+              <tr><td>Industrial Production Index</td><td>OpenDOSM: <code>ipi</code></td><td>Mining index (crude oil &amp; natural gas output) vs prices</td></tr>
+              <tr><td>Headline CPI</td><td>OpenDOSM: <code>cpi_headline</code></td><td>Cross-check against the <code>overall</code> division in <code>cpi_2d</code>; good for a reconciliation test</td></tr>
+              <tr><td>Upstream production (O&amp;G ops)</td><td>Kaggle: search <b>"Volve production data"</b> (Equinor's open North Sea field data)</td><td>Well-level daily production; an upstream extension that shows O&amp;G operations knowledge</td></tr>
+              <tr><td>Overnight Policy Rate</td><td>BNM OpenAPI <code>/public/opr</code></td><td>Links fuel-driven inflation to monetary policy, useful for banking interviews</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-6">
+          <div class="callout callout-warn text-sm">
+            <div class="callout-title">Verify IDs before you code</div>
+            Dataset IDs and file URLs on data.gov.my and OpenDOSM are stable but occasionally change, and new columns appear (for example, targeted-subsidy RON95 prices). Confirm them at <a href="https://data.gov.my/data-catalogue" target="_blank" rel="noopener">data.gov.my/data-catalogue</a> and <a href="https://open.dosm.gov.my/data-catalogue" target="_blank" rel="noopener">open.dosm.gov.my/data-catalogue</a>. Because the ingestion script is config-driven, changing a source is a one-line edit, and schema drift is handled in Bronze.
+          </div>
+          <div class="callout callout-hm text-sm">
+            <div class="callout-title">Hiring manager lens: state your caveats</div>
+            "Spread over crude" is a <b>proxy</b>. It includes refining margins, logistics, taxes and subsidies together. Saying this in your README and in interviews shows analytical maturity. Candidates who overclaim lose credibility quickly.
+          </div>
+        </div>
+
+        <div class="panel p-5 mt-6">
+          <div class="flex items-center gap-2 mb-2"><span class="chip chip-accent">Alternative track</span><span class="font-bold">Malaysian Banking: "Household Cost-of-Living &amp; Rates Monitor"</span></div>
+          <p class="text-sm muted">If you are targeting bank DE roles (Maybank, CIMB, Public Bank, RHB), use the same architecture with these sources: OpenDOSM <code>cpi_headline</code> &amp; <code>cpi_2d</code>, OpenDOSM labour force (search <b>"Labour Force Survey monthly"</b>, e.g. <code>lfs_month</code>), BNM OpenAPI OPR (<code>/public/opr</code>) and exchange rates. Business question: <i>"How are interest rates, inflation and unemployment moving together, and which household cost categories are rising fastest?"</i> Every phase, template and test in this guide carries over. Only the source config and the Gold models change.</p>
+        </div>
+      </section>
+
+      <!-- ===================== ARCHITECTURE ===================== -->
+      <section data-section="architecture" aria-label="Architecture" hidden>
+        <div class="eyebrow">Architecture</div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">From public APIs to a Power BI dashboard</h1>
+        <p class="muted mt-2 max-w-3xl">Click any component to see what it does, which tools it uses and what a hiring manager will ask about it. On mobile, scroll the diagram sideways.</p>
+
+        <div class="panel p-3 sm:p-4 mt-5">
+          <div class="arch-wrap">
+            <svg class="arch-svg" viewBox="0 0 1000 470" role="img" aria-label="Data flow architecture diagram">
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--c-accent)"/></marker>
+                <marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--c-accent2)"/></marker>
+              </defs>
+              <!-- Containers -->
+              <rect class="container" x="180" y="10" width="655" height="330" rx="14"/>
+              <text class="t-label" x="196" y="32">Docker Compose (local, $0)</text>
+              <rect class="container" x="345" y="112" width="470" height="206" rx="12" style="stroke:var(--c-accent);stroke-opacity:.5"/>
+              <text class="t-label" x="361" y="134">PostgreSQL 16 warehouse: medallion schemas</text>
+
+              <!-- Airflow -->
+              <g class="arch-node" data-node="airflow" tabindex="0" role="button" aria-label="Apache Airflow">
+                <rect class="node" x="200" y="44" width="615" height="46" rx="10" style="stroke:var(--c-accent2)"/>
+                <text class="t-title" x="216" y="72">Apache Airflow</text>
+                <text class="t-sub" x="350" y="72">weekly DAG &middot; Thu 07:00 MYT &middot; retries &middot; parallel ingest &#8594; dbt build</text>
+              </g>
+
+              <!-- Sources -->
+              <g class="arch-node" data-node="sources" tabindex="0" role="button" aria-label="Data sources">
+                <rect class="node" x="10" y="140" width="150" height="160" rx="12" style="stroke:var(--c-muted)"/>
+                <text class="t-title" x="24" y="168">Sources</text>
+                <text class="t-sub" x="24" y="196">data.gov.my</text>
+                <text class="t-sub" x="24" y="218">OpenDOSM</text>
+                <text class="t-sub" x="24" y="240">FRED (EIA, Fed)</text>
+                <text class="t-sub" x="24" y="262">Kaggle backfill</text>
+                <text class="t-sub" x="24" y="284">HTTPS &middot; no key</text>
+              </g>
+              <!-- Ingestion -->
+              <g class="arch-node" data-node="ingest" tabindex="0" role="button" aria-label="Python ingestion">
+                <rect class="node" x="195" y="150" width="130" height="140" rx="12" style="stroke:var(--c-accent)"/>
+                <text class="t-title" x="209" y="178">Ingestion</text>
+                <text class="t-sub" x="209" y="204">Python 3.11</text>
+                <text class="t-sub" x="209" y="226">requests</text>
+                <text class="t-sub" x="209" y="248">Polars</text>
+                <text class="t-sub" x="209" y="270">retry &middot; validate</text>
+              </g>
+              <!-- Bronze -->
+              <g class="arch-node" data-node="bronze" tabindex="0" role="button" aria-label="Bronze layer">
+                <rect class="node" x="360" y="150" width="125" height="140" rx="12" style="stroke:var(--c-bronze)"/>
+                <text class="t-title" x="374" y="178" style="fill:var(--c-bronze)">Bronze</text>
+                <text class="t-sub" x="374" y="204">raw Parquet</text>
+                <text class="t-sub" x="374" y="226">+ TEXT tables</text>
+                <text class="t-sub" x="374" y="248">audit columns</text>
+                <text class="t-sub" x="374" y="270">immutable</text>
+              </g>
+              <!-- Silver -->
+              <g class="arch-node" data-node="silver" tabindex="0" role="button" aria-label="Silver layer">
+                <rect class="node" x="515" y="150" width="125" height="140" rx="12" style="stroke:var(--c-silver)"/>
+                <text class="t-title" x="529" y="178" style="fill:var(--c-silver)">Silver</text>
+                <text class="t-sub" x="529" y="204">dbt staging</text>
+                <text class="t-sub" x="529" y="226">typed &middot; renamed</text>
+                <text class="t-sub" x="529" y="248">deduplicated</text>
+                <text class="t-sub" x="529" y="270">views</text>
+              </g>
+              <!-- Gold -->
+              <g class="arch-node" data-node="gold" tabindex="0" role="button" aria-label="Gold layer">
+                <rect class="node" x="670" y="150" width="125" height="140" rx="12" style="stroke:var(--c-gold)"/>
+                <text class="t-title" x="684" y="178" style="fill:var(--c-gold)">Gold</text>
+                <text class="t-sub" x="684" y="204">star schema</text>
+                <text class="t-sub" x="684" y="226">dims &middot; facts</text>
+                <text class="t-sub" x="684" y="248">BI-ready mart</text>
+                <text class="t-sub" x="684" y="270">30+ dbt tests</text>
+              </g>
+              <!-- Power BI -->
+              <g class="arch-node" data-node="powerbi" tabindex="0" role="button" aria-label="Power BI">
+                <rect class="node" x="865" y="150" width="125" height="140" rx="12" style="stroke:var(--c-warn)"/>
+                <text class="t-title" x="879" y="178">Power BI</text>
+                <text class="t-sub" x="879" y="204">Import mode</text>
+                <text class="t-sub" x="879" y="226">read-only role</text>
+                <text class="t-sub" x="879" y="248">DAX measures</text>
+                <text class="t-sub" x="879" y="270">3-page report</text>
+              </g>
+
+              <!-- Data flow arrows -->
+              <path class="flow" d="M160 220 H193" marker-end="url(#arrow)"/>
+              <path class="flow" d="M325 220 H358" marker-end="url(#arrow)"/>
+              <path class="flow" d="M485 220 H513" marker-end="url(#arrow)"/>
+              <path class="flow" d="M640 220 H668" marker-end="url(#arrow)"/>
+              <path class="flow" d="M795 220 H863" marker-end="url(#arrow)"/>
+              <text class="t-sub" x="803" y="210">gold.*</text>
+
+              <!-- Orchestration control lines -->
+              <path class="ctrl" d="M260 90 V148" marker-end="url(#arrow2)"/>
+              <path class="ctrl" d="M577 90 V148" marker-end="url(#arrow2)"/>
+              <path class="ctrl" d="M732 90 V148" marker-end="url(#arrow2)"/>
+              <text class="t-sub" x="266" y="108">runs</text>
+              <text class="t-sub" x="583" y="108">dbt build</text>
+
+              <!-- Git + CI/CD -->
+              <g class="arch-node" data-node="git" tabindex="0" role="button" aria-label="Git and GitHub">
+                <rect class="node" x="10" y="380" width="150" height="62" rx="12" style="stroke:var(--c-muted)"/>
+                <text class="t-title" x="24" y="406">Git + GitHub</text>
+                <text class="t-sub" x="24" y="428">feature branch &#8594; PR</text>
+              </g>
+              <g class="arch-node" data-node="cicd" tabindex="0" role="button" aria-label="GitHub Actions CI/CD">
+                <rect class="node" x="195" y="380" width="640" height="62" rx="12" style="stroke:var(--c-success)"/>
+                <text class="t-title" x="211" y="406">GitHub Actions CI/CD</text>
+                <text class="t-sub" x="211" y="428">Flake8 &middot; SQLFluff &middot; pytest &#8594; ingest + dbt build on ephemeral Postgres &#8594; Docker image &#8594; GHCR</text>
+              </g>
+              <path class="flow" d="M160 411 H193" marker-end="url(#arrow)"/>
+              <path class="ctrl" d="M515 380 V342" marker-end="url(#arrow2)"/>
+              <text class="t-sub" x="522" y="366">validates &amp; ships image</text>
+            </svg>
+          </div>
+          <div class="flex flex-wrap gap-4 text-xs muted px-2 pt-3">
+            <span class="flex items-center gap-2"><svg width="26" height="6"><line x1="0" y1="3" x2="26" y2="3" stroke="var(--c-accent)" stroke-width="2.5"/></svg>data flow</span>
+            <span class="flex items-center gap-2"><svg width="26" height="6"><line x1="0" y1="3" x2="26" y2="3" stroke="var(--c-accent2)" stroke-width="2" stroke-dasharray="5 4"/></svg>control / orchestration</span>
+            <span class="flex items-center gap-2"><span class="layer-dot" style="background:var(--c-bronze)"></span>Bronze</span>
+            <span class="flex items-center gap-2"><span class="layer-dot" style="background:var(--c-silver)"></span>Silver</span>
+            <span class="flex items-center gap-2"><span class="layer-dot" style="background:var(--c-gold)"></span>Gold</span>
+          </div>
+        </div>
+
+        <div id="arch-detail" class="panel p-5 mt-4" aria-live="polite"></div>
+
+        <h2 class="text-xl font-bold mt-8 mb-3">Medallion layer contracts</h2>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Layer</th><th>Lives in</th><th>Shape</th><th>Rules</th><th>Built by</th></tr></thead>
+            <tbody>
+              <tr><td><span class="layer-dot" style="background:var(--c-bronze)"></span> <b>Bronze</b></td><td><code>data/bronze/&lt;source&gt;/ingest_date=&hellip;/</code> + <code>bronze.*</code></td><td>Exactly as source + <code>_ingested_at</code>, <code>_source_url</code></td><td>Immutable files, all-TEXT tables, no business logic, full snapshot per run</td><td>Python <code>extract_load.py</code></td></tr>
+              <tr><td><span class="layer-dot" style="background:var(--c-silver)"></span> <b>Silver</b></td><td><code>silver.stg_*</code> (views)</td><td>One row per natural key, typed</td><td>Cast types, rename with units (<code>_myr</code>, <code>_usd_per_bbl</code>), dedupe, filter junk; 1:1 with sources</td><td>dbt staging models</td></tr>
+              <tr><td><span class="layer-dot" style="background:var(--c-gold)"></span> <b>Gold</b></td><td><code>gold.dim_*</code>, <code>gold.fct_*</code>, <code>gold.mart_*</code></td><td>Star schema with declared grain</td><td>Business logic, joins, derived metrics; fully tested; <b>BI reads only from here</b></td><td>dbt marts</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 class="text-xl font-bold mt-8 mb-1">Gold star schema</h2>
+        <p class="text-sm muted mb-4">All facts join to <code>dim_date</code> on <code>date_key</code> (YYYYMMDD integer). <code>fuel_product</code> is a degenerate dimension. The wide monthly mart is a deliberate, documented convenience table for Power BI.</p>
+        <div id="star-schema" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-6">
+          <div class="panel p-5">
+            <div class="font-bold mb-2">What happens every Thursday at 07:00 MYT</div>
+            <ol class="list-decimal pl-5 text-sm space-y-1 prose-list muted">
+              <li>Airflow starts <code>energy_pulse_weekly</code>. Fuel prices are announced on Wednesdays.</li>
+              <li>Four ingest tasks run in parallel: fuel prices, Brent, USD/MYR and CPI.</li>
+              <li>Each one downloads with retries, validates its schema, writes immutable Parquet and reloads <code>bronze.*</code>.</li>
+              <li><code>dbt source freshness</code> warns if a source has gone stale.</li>
+              <li><code>dbt build</code> loads seeds, builds Silver views and Gold tables, and runs 30+ tests. A failed test stops the run.</li>
+              <li>Power BI refreshes from <code>gold.*</code> using the read-only <code>bi_reader</code> role.</li>
+            </ol>
+          </div>
+          <div class="callout callout-tip text-sm">
+            <div class="callout-title">Why PostgreSQL first, not BigQuery or Snowflake?</div>
+            It's free, runs locally in Docker, Power BI connects to it natively, and dbt makes switching warehouses a <b>profile change</b>. Once the pipeline is green, a strong stretch goal is adding a <code>bigquery</code> target in <code>profiles.yml</code> (the BigQuery sandbox is free) and explaining the trade-offs in your README. Cloud-warehouse experience on top of solid fundamentals is what job ads ask for.
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== ROADMAP ===================== -->
+      <section data-section="roadmap" aria-label="Roadmap and checklist" hidden>
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <div class="eyebrow">Roadmap &amp; Checklist</div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">Build it phase by phase</h1>
+            <p class="muted mt-2 max-w-3xl">Tick tasks as you finish them. Progress and notes are saved in your browser (<code>localStorage</code>). Use <b>Export progress</b> in the sidebar to back them up or move them to another device.</p>
+          </div>
+          <div class="flex gap-2">
+            <button class="btn btn-sm" data-action="expand-all">Expand all</button>
+            <button class="btn btn-sm" data-action="collapse-all">Collapse all</button>
+          </div>
+        </div>
+        <div id="storage-warning" class="callout callout-warn text-sm mt-4" hidden>
+          <div class="callout-title">Progress is not persisted in this view</div>
+          Browser storage is blocked here (common in embedded previews), so ticks last only for this session. Open the deployed GitHub Pages site to save progress, or use <b>Export progress</b> before closing.
+        </div>
+        <div id="roadmap-list" class="space-y-4 mt-6"></div>
+      </section>
+
+      <!-- ===================== REPO ===================== -->
+      <section data-section="repo" aria-label="Repository structure" hidden>
+        <div class="eyebrow">Repo Structure</div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">GitHub repository layout: <code>my-energy-pulse</code></h1>
+        <p class="muted mt-2 max-w-3xl">One mono-repo with ingestion, orchestration, transformation, CI/CD and BI assets. Reviewers can clone it and run it with a single <code>docker compose up</code>.</p>
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 mt-5">
+          <div class="lg:col-span-3 min-w-0"><div data-codeblock="tree" data-lang="tree" data-title="Folder structure"></div></div>
+          <div class="lg:col-span-2 space-y-4 min-w-0">
+            <div class="panel p-5">
+              <div class="font-bold mb-2">Why this layout works</div>
+              <ul class="text-sm muted list-disc pl-5 space-y-2 prose-list">
+                <li><b style="color:var(--c-text)">Separation by responsibility:</b> <code>ingestion/</code> (extract-load), <code>dbt/</code> (transform), <code>dags/</code> (orchestrate). Each piece can be tested on its own.</li>
+                <li><b style="color:var(--c-text)">Config, not hard-coding:</b> credentials come from environment variables, <code>.env</code> is git-ignored and <code>.env.example</code> is committed.</li>
+                <li><b style="color:var(--c-text)">Reproducible:</b> <code>data/</code> is git-ignored because Bronze can always be rebuilt from the sources.</li>
+                <li><b style="color:var(--c-text)">dbt conventions:</b> <code>_sources.yml</code> / <code>_staging.yml</code> / <code>_marts.yml</code> sit next to their models.</li>
+              </ul>
+            </div>
+            <div class="panel p-5">
+              <div class="font-bold mb-2">Jump to a file template</div>
+              <div id="repo-file-index" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+        </div>
+        <h2 class="text-xl font-bold mt-8 mb-3">Quickstart (Windows PowerShell)</h2>
+        <div data-codeblock="quickstart" data-lang="powershell" data-title="quickstart.ps1"></div>
+        <div class="callout callout-warn text-sm mt-4">
+          <div class="callout-title">Common Windows gotchas</div>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>Port 5432 already in use? A local PostgreSQL install is probably running. Stop it, or change the mapping to <code>"5433:5432"</code> and set <code>WAREHOUSE_PORT=5433</code>.</li>
+            <li><code>Activate.ps1 cannot be loaded</code>? Run <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code> once.</li>
+            <li>In Docker Desktop, enable the <b>WSL 2 backend</b> and give it at least 6 GB RAM for Airflow.</li>
+            <li>Line endings: run <code>git config --global core.autocrlf input</code> so shell scripts don't break inside Linux containers.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ===================== CODE ===================== -->
+      <section data-section="code" aria-label="Code templates" hidden>
+        <div class="eyebrow">Code Templates</div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">Starter files: copy, paste, run</h1>
+        <p class="muted mt-2 max-w-3xl">Every file is consistent with the others: table names, environment variables, schemas and paths all line up. Copy a file or download it straight into your repo. Read every line before committing. You must be able to explain each one in an interview.</p>
+        <div class="code-layout mt-5">
+          <div class="only-mobile">
+            <label for="file-select" class="text-xs muted">Choose a file</label>
+            <select id="file-select" class="input mt-1"></select>
+          </div>
+          <aside class="panel p-3 only-desktop self-start" style="position:sticky;top:76px;max-height:calc(100vh - 96px);overflow-y:auto">
+            <div id="file-list"></div>
+          </aside>
+          <div class="min-w-0">
+            <div class="panel p-4 mb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="file-group" class="chip chip-accent"></span>
+                <span id="file-lang" class="chip"></span>
+              </div>
+              <div id="file-path" class="mono font-bold mt-2 break-all"></div>
+              <div id="file-desc" class="text-sm muted mt-1"></div>
+            </div>
+            <div class="codeblock">
+              <div class="code-head">
+                <span id="viewer-title" class="mono truncate"></span>
+                <div class="flex gap-2 shrink-0">
+                  <button class="btn btn-sm" data-action="download-file">Download</button>
+                  <button class="btn btn-sm" data-action="copy-file">Copy</button>
+                </div>
+              </div>
+              <pre class="code" id="viewer-code"><code></code></pre>
+            </div>
+            <div class="flex justify-between gap-2 mt-3">
+              <button class="btn btn-sm" data-action="prev-file">&larr; Previous file</button>
+              <button class="btn btn-sm" data-action="next-file">Next file &rarr;</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== POWER BI ===================== -->
+      <section data-section="powerbi" aria-label="Power BI layer" hidden>
+        <div class="eyebrow">BI / Consumption Layer</div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">Power BI on Gold: prove end-to-end value</h1>
+        <p class="muted mt-2 max-w-3xl">This is where your BI background sets you apart. The rule is simple: <b>Power BI reads only from the <code>gold</code> schema, through a read-only role.</b> All heavy logic lives in dbt, where it is version-controlled and tested. DAX is only for presentation-level measures.</p>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-5">
+          <div class="panel p-5">
+            <div class="font-bold mb-3">1. Connect to the warehouse</div>
+            <ol class="list-decimal pl-5 text-sm space-y-2 prose-list">
+              <li>Power BI Desktop &rarr; <b>Get Data</b> &rarr; <b>PostgreSQL database</b>.</li>
+              <li>Server: <code>localhost:5432</code> &middot; Database: <code>energy_dw</code> &middot; Mode: <b>Import</b>.</li>
+              <li>Credentials (Database tab): <code>bi_reader</code> / <code>bi_reader_pw</code>. This role is created by <code>docker/init-warehouse.sql</code>.</li>
+              <li>If you get an SSL error, untick <b>Encrypt connections</b>. Local Docker Postgres has no TLS.</li>
+              <li>In the Navigator, select <b>only</b> <code>gold.*</code> tables, then click <b>Load</b>.</li>
+            </ol>
+          </div>
+          <div class="panel p-5">
+            <div class="font-bold mb-3">2. Model the relationships</div>
+            <div class="table-wrap">
+              <table class="data" style="min-width:420px">
+                <thead><tr><th>From (1)</th><th>To (*)</th><th>Key</th></tr></thead>
+                <tbody>
+                  <tr><td>dim_date</td><td>fct_fuel_price_weekly</td><td><code>date_key</code></td></tr>
+                  <tr><td>dim_date</td><td>fct_market_daily</td><td><code>date_key</code></td></tr>
+                  <tr><td>dim_date</td><td>fct_cpi_monthly</td><td><code>date_key</code></td></tr>
+                  <tr><td>dim_date</td><td>mart_energy_pass_through_monthly</td><td><code>date_key</code></td></tr>
+                  <tr><td>dim_cpi_division</td><td>fct_cpi_monthly</td><td><code>cpi_division</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="text-sm muted mt-3">Mark <code>dim_date</code> as a <b>date table</b> (on <code>date_day</code>), set single-direction filters and hide the key columns from report view.</p>
+          </div>
+        </div>
+        <h2 class="text-xl font-bold mt-8 mb-3">3. DAX measures</h2>
+        <div data-codeblock="dax" data-lang="dax" data-title="powerbi/measures.dax"></div>
+
+        <h2 class="text-xl font-bold mt-8 mb-3">4. Report pages</h2>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="panel p-4">
+            <div class="font-bold">Page 1 &middot; Executive Overview</div>
+            <div class="grid grid-cols-4 gap-2 mt-3">
+              <div class="wire" style="height:48px">Brent</div><div class="wire" style="height:48px">USD/MYR</div><div class="wire" style="height:48px">RON97</div><div class="wire" style="height:48px">Transport CPI</div>
+              <div class="wire col-span-4" style="height:90px">Line: crude cost vs RON95/RON97/diesel (RM/L)</div>
+              <div class="wire col-span-2" style="height:60px">Slicer: year</div><div class="wire col-span-2" style="height:60px">Narrative text box</div>
+            </div>
+          </div>
+          <div class="panel p-4">
+            <div class="font-bold">Page 2 &middot; Oil-to-Pump Pass-Through</div>
+            <div class="grid grid-cols-2 gap-2 mt-3">
+              <div class="wire col-span-2" style="height:90px">Combo: RON97 &amp; diesel spread over crude (bars) + Brent (line)</div>
+              <div class="wire" style="height:70px">Scatter: Brent MoM % vs RON97 MoM %</div>
+              <div class="wire" style="height:70px">Annotated event: Jun 2024 diesel reform</div>
+              <div class="wire col-span-2" style="height:44px">Matrix: monthly spreads by year</div>
+            </div>
+          </div>
+          <div class="panel p-4">
+            <div class="font-bold">Page 3 &middot; Inflation Impact</div>
+            <div class="grid grid-cols-2 gap-2 mt-3">
+              <div class="wire col-span-2" style="height:90px">Line: Transport vs Overall CPI YoY %</div>
+              <div class="wire" style="height:70px">Bar: YoY % by CPI division</div>
+              <div class="wire" style="height:70px">KPI: months above 3% transport inflation</div>
+              <div class="wire col-span-2" style="height:44px">Methodology &amp; caveats footnote</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
+          <div class="callout callout-tip text-sm">
+            <div class="callout-title">BI-to-DE positioning</div>
+            Add a <b>"Data lineage"</b> info button on every page that names the Gold table and the dbt model it comes from. It shows you think about data from source to consumer, which is the core of the DE mindset.
+          </div>
+          <div class="callout callout-hm text-sm">
+            <div class="callout-title">Hiring manager lens</div>
+            Commit a <code>.pbit</code> template (no data) plus PNG screenshots to <code>powerbi/</code>. Don't commit a large <code>.pbix</code>. Optionally, record a 60-second GIF of the dashboard for your README. Reviewers rarely install Power BI just to open your file.
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== CAREER ===================== -->
+      <section data-section="career" aria-label="Career kit" hidden>
+        <div class="eyebrow">Career Kit</div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">Turn the project into interviews</h1>
+        <p class="muted mt-2 max-w-3xl">A finished project only helps if people can see it and you can explain it. Use these templates once your CI badge is green.</p>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-5">
+          <div class="min-w-0"><div data-codeblock="resume" data-lang="text" data-title="Resume bullets (replace numbers with your actuals)"></div></div>
+          <div class="min-w-0"><div data-codeblock="linkedin" data-lang="text" data-title="LinkedIn post template"></div></div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
+          <div class="panel p-5">
+            <div class="font-bold mb-2">Job titles to search (Malaysia)</div>
+            <div class="flex flex-wrap gap-2">
+              <span class="chip">Junior Data Engineer</span><span class="chip">Graduate Data Engineer</span><span class="chip">Analytics Engineer</span><span class="chip">ETL Developer</span><span class="chip">BI Engineer</span><span class="chip">Data Platform Engineer (Associate)</span><span class="chip">Data Engineer Trainee / GDP</span>
+            </div>
+            <div class="text-sm muted mt-3">Target sectors where your O&amp;G + BI story fits: national and international energy companies and their digital/IT arms, banks and fintechs, regional tech platforms, consulting firms' data &amp; analytics practices, and shared-service / global business services centres in KL and Cyberjaya.</div>
+          </div>
+          <div class="panel p-5">
+            <div class="font-bold mb-2">Portfolio review checklist</div>
+            <ul class="text-sm muted list-disc pl-5 space-y-1 prose-list">
+              <li>README explains the problem in the first 3 lines</li>
+              <li>Architecture diagram is embedded as an image, not just described in text</li>
+              <li>CI badge is green; at least one PR shows a failed run that you fixed</li>
+              <li>dbt docs lineage graph screenshot</li>
+              <li>Airflow DAG graph screenshot of a successful run</li>
+              <li>Dashboard screenshots with 2&ndash;3 written insights</li>
+              <li>"How to run" works on a fresh machine (ask a friend to test it)</li>
+              <li>A "What I'd do next" section covering incremental models, cloud warehouse and data contracts</li>
+            </ul>
+          </div>
+        </div>
+        <h2 class="text-xl font-bold mt-8 mb-3">Interview questions about this project</h2>
+        <div id="qa-list" class="space-y-3"></div>
+      </section>
+
+      <footer class="mt-12 pt-6 text-xs muted text-center" style="border-top:1px solid var(--c-border)">
+        Malaysia Energy Pulse: Data Engineering Portfolio Guide &middot; Single-file app, deployable to GitHub Pages &middot; Progress is stored only in your browser.
+      </footer>
+    </main>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- ============================================================
+     CODE TEMPLATES (raw text, rendered by JavaScript)
+     ============================================================ -->
+<script type="text/plain" id="tpl-tree">
+my-energy-pulse/
+├── .github/
+│   └── workflows/
+│       └── ci.yml                    # Lint -> unit tests -> ingest + dbt build -> push image
+├── dags/
+│   └── energy_pulse_dag.py           # Airflow DAG (weekly, Thu 07:00 MYT)
+├── data/                             # git-ignored: Bronze Parquet landing zone
+│   └── bronze/<source>/ingest_date=YYYY-MM-DD/*.parquet
+├── dbt/
+│   ├── dbt_project.yml
+│   ├── packages.yml                  # dbt_utils
+│   ├── profiles.yml                  # env_var() only, safe to commit
+│   ├── macros/
+│   │   └── generate_schema_name.sql  # land models in silver / gold exactly
+│   ├── seeds/
+│   │   └── cpi_division_lookup.csv
+│   ├── models/
+│   │   ├── staging/                  # SILVER
+│   │   │   ├── _sources.yml          # bronze sources + freshness
+│   │   │   ├── _staging.yml          # docs + tests
+│   │   │   ├── stg_fuelprice.sql
+│   │   │   ├── stg_brent_daily.sql
+│   │   │   ├── stg_usdmyr_daily.sql
+│   │   │   └── stg_cpi_division.sql
+│   │   └── marts/                    # GOLD
+│   │       ├── _marts.yml
+│   │       ├── dim_date.sql
+│   │       ├── dim_cpi_division.sql
+│   │       ├── fct_fuel_price_weekly.sql
+│   │       ├── fct_market_daily.sql
+│   │       ├── fct_cpi_monthly.sql
+│   │       └── mart_energy_pass_through_monthly.sql
+│   └── tests/
+│       └── assert_ron97_above_ron95.sql
+├── docker/
+│   └── init-warehouse.sql            # schemas, Airflow metadata DB, bi_reader role
+├── docs/
+│   ├── architecture.png              # export of your diagram
+│   ├── dbt_lineage.png
+│   └── data_profile.md               # grain, columns, refresh cadence per source
+├── ingestion/
+│   ├── __init__.py
+│   └── extract_load.py               # Python + Polars -> Bronze
+├── powerbi/
+│   ├── energy_pulse.pbit             # template only (no data)
+│   ├── measures.dax
+│   └── screenshots/
+├── tests/
+│   └── test_extract_load.py          # pytest unit tests (no network)
+├── .dockerignore
+├── .env.example
+├── .flake8
+├── .gitignore
+├── .sqlfluff
+├── docker-compose.yml
+├── Dockerfile
+├── README.md
+└── requirements.txt
+</script>
+
+<script type="text/plain" id="tpl-quickstart">
+# --- 0. One-time setup (run inside the my-energy-pulse folder) ---------------
+git init -b main
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt dbt-postgres==1.9.0 flake8==7.1.1 sqlfluff==3.3.0 pytest==8.3.4
+
+# --- 1. Start ONLY the warehouse and run the pipeline by hand ----------------
+Copy-Item .env.example .env
+docker compose up -d warehouse
+python ingestion/extract_load.py --source all
+
+Set-Location dbt
+$env:DBT_PROFILES_DIR = (Get-Location).Path
+dbt deps
+dbt build
+dbt docs generate
+Set-Location ..
+
+# --- 2. Quality checks before every push -------------------------------------
+flake8 ingestion dags tests
+sqlfluff lint dbt/models
+python -m pytest -q
+
+# --- 3. Full stack with Airflow ----------------------------------------------
+docker compose up -d --build
+docker compose logs airflow | Select-String "password"
+# Open http://localhost:8080 -> log in as admin -> trigger energy_pulse_weekly
+
+# --- 4. Browse dbt docs (Ctrl+C to stop) -------------------------------------
+Set-Location dbt
+dbt docs serve --port 8081
+</script>
+
+<script type="text/plain" id="tpl-extract_load">
+"""Extract raw data from public Malaysian and global sources into the Bronze layer.
+
+Each source is:
+  1. downloaded with retries (requests),
+  2. parsed with Polars and lightly normalised (column names only, no business logic),
+  3. validated (required columns present, extract not empty),
+  4. stamped with audit columns (_ingested_at, _source_url),
+  5. written as an immutable Parquet file: data/bronze/<source>/ingest_date=YYYY-MM-DD/,
+  6. loaded into PostgreSQL schema `bronze` as TEXT columns (typing happens in dbt Silver).
+
+Usage:
+    python ingestion/extract_load.py --source all
+    python ingestion/extract_load.py --source fuelprice
+"""
+from __future__ import annotations
+
+import argparse
+import io
+import logging
+import os
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import polars as pl
+import psycopg2
+import requests
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)-8s | %(name)s | %(message)s",
+)
+log = logging.getLogger("extract_load")
+
+DATA_DIR = Path(os.getenv("DATA_DIR", "data"))
+HTTP_TIMEOUT_SECONDS = 60
+USER_AGENT = "my-energy-pulse/1.0 (portfolio data pipeline)"
+
+# FRED renamed its CSV date header from DATE to observation_date; accept both.
+FRED_RENAME = {"observation_date": "date", "DATE": "date"}
+
+SOURCES: dict[str, dict] = {
+    "fuelprice": {
+        "description": "Weekly Malaysian pump prices (RON95, RON97, diesel) - data.gov.my",
+        "url": "https://storage.data.gov.my/commodities/fuelprice.parquet",
+        "format": "parquet",
+        "rename": {},
+        "required_columns": ["date", "series_type", "ron95", "ron97", "diesel"],
+    },
+    "cpi_division": {
+        "description": "Monthly CPI by division (2-digit) - OpenDOSM cpi_2d",
+        "url": "https://storage.dosm.gov.my/cpi/cpi_2d.parquet",
+        "format": "parquet",
+        "rename": {},
+        "required_columns": ["date", "division", "index"],
+    },
+    "brent_daily": {
+        "description": "Daily Brent crude spot price, USD/bbl (EIA via FRED DCOILBRENTEU)",
+        "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILBRENTEU",
+        "format": "csv",
+        "rename": {**FRED_RENAME, "DCOILBRENTEU": "value"},
+        "required_columns": ["date", "value"],
+    },
+    "usdmyr_daily": {
+        "description": "Daily MYR per 1 USD (Federal Reserve H.10 via FRED DEXMAUS)",
+        "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXMAUS",
+        "format": "csv",
+        "rename": {**FRED_RENAME, "DEXMAUS": "value"},
+        "required_columns": ["date", "value"],
+    },
+}
+
+
+def get_with_retry(url: str, retries: int = 3, backoff_base: float = 2.0) -> bytes:
+    """GET a URL with exponential backoff; re-raise after the final failed attempt."""
+    for attempt in range(1, retries + 1):
+        try:
+            response = requests.get(
+                url, timeout=HTTP_TIMEOUT_SECONDS, headers={"User-Agent": USER_AGENT}
+            )
+            response.raise_for_status()
+            return response.content
+        except requests.RequestException as exc:
+            log.warning("Attempt %d/%d failed for %s: %s", attempt, retries, url, exc)
+            if attempt == retries:
+                raise
+            time.sleep(backoff_base**attempt)
+    raise RuntimeError("unreachable")
+
+
+def parse(raw: bytes, file_format: str) -> pl.DataFrame:
+    """Parse raw bytes into a DataFrame without applying business logic."""
+    if file_format == "parquet":
+        return pl.read_parquet(io.BytesIO(raw))
+    if file_format == "csv":
+        # infer_schema_length=0 reads every column as String: Bronze keeps raw values.
+        return pl.read_csv(io.BytesIO(raw), infer_schema_length=0)
+    raise ValueError(f"Unsupported format: {file_format}")
+
+
+def normalise_columns(df: pl.DataFrame, rename: dict[str, str]) -> pl.DataFrame:
+    """Apply source-specific renames, then lowercase / snake_case every column name."""
+    applicable = {old: new for old, new in rename.items() if old in df.columns}
+    df = df.rename(applicable)
+    return df.rename({col: col.strip().lower().replace(" ", "_") for col in df.columns})
+
+
+def validate(name: str, df: pl.DataFrame, required_columns: list[str]) -> None:
+    """Fail loudly on schema breaks or empty extracts instead of loading bad data."""
+    missing = sorted(set(required_columns) - set(df.columns))
+    if missing:
+        raise ValueError(f"[{name}] missing required columns: {missing}; got {df.columns}")
+    if df.height == 0:
+        raise ValueError(f"[{name}] extract is empty")
+
+
+def add_metadata(df: pl.DataFrame, source_url: str, ingested_at: datetime) -> pl.DataFrame:
+    """Append audit columns used for lineage and dbt source freshness checks."""
+    return df.with_columns(
+        pl.lit(ingested_at.isoformat()).alias("_ingested_at"),
+        pl.lit(source_url).alias("_source_url"),
+    )
+
+
+def write_bronze_file(name: str, df: pl.DataFrame, ingested_at: datetime) -> Path:
+    """Write an immutable, date-partitioned Parquet snapshot (the 'data lake' copy)."""
+    out_dir = DATA_DIR / "bronze" / name / f"ingest_date={ingested_at:%Y-%m-%d}"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / f"{name}_{ingested_at:%H%M%S}.parquet"
+    df.write_parquet(path)
+    return path
+
+
+def warehouse_dsn() -> str:
+    """Build a libpq DSN from environment variables (defaults match docker-compose)."""
+    return (
+        f"host={os.getenv('WAREHOUSE_HOST', 'localhost')} "
+        f"port={os.getenv('WAREHOUSE_PORT', '5432')} "
+        f"dbname={os.getenv('WAREHOUSE_DB', 'energy_dw')} "
+        f"user={os.getenv('WAREHOUSE_USER', 'de_user')} "
+        f"password={os.getenv('WAREHOUSE_PASSWORD', 'de_password')}"
+    )
+
+
+def load_to_warehouse(name: str, df: pl.DataFrame, schema: str = "bronze") -> None:
+    """Idempotent full-refresh load into bronze.<name> as TEXT columns via COPY."""
+    text_df = df.select([pl.col(col).cast(pl.Utf8) for col in df.columns])
+    buffer = io.StringIO()
+    text_df.write_csv(buffer)
+    buffer.seek(0)
+
+    table = f'{schema}."{name}"'
+    columns_ddl = ", ".join(f'"{col}" TEXT' for col in text_df.columns)
+
+    conn = psycopg2.connect(warehouse_dsn())
+    try:
+        with conn, conn.cursor() as cur:  # one transaction: all-or-nothing
+            cur.execute(f"CREATE SCHEMA IF NOT EXISTS {schema}")
+            cur.execute(
+                "SELECT column_name FROM information_schema.columns "
+                "WHERE table_schema = %s AND table_name = %s ORDER BY ordinal_position",
+                (schema, name),
+            )
+            existing = [row[0] for row in cur.fetchall()]
+            if existing == text_df.columns:
+                cur.execute(f"TRUNCATE TABLE {table}")
+            else:
+                if existing:
+                    log.warning(
+                        "[%s] schema drift detected: %s -> %s", name, existing, text_df.columns
+                    )
+                # CASCADE drops dependent Silver views; the dbt build that follows rebuilds them.
+                cur.execute(f"DROP TABLE IF EXISTS {table} CASCADE")
+                cur.execute(f"CREATE TABLE {table} ({columns_ddl})")
+            cur.copy_expert(f"COPY {table} FROM STDIN WITH (FORMAT csv, HEADER true)", buffer)
+    finally:
+        conn.close()
+
+
+def process_source(name: str, ingested_at: datetime) -> int:
+    """Run extract -> validate -> land -> load for one source; return row count."""
+    cfg = SOURCES[name]
+    log.info("[%s] extracting: %s", name, cfg["description"])
+    raw = get_with_retry(cfg["url"])
+    df = normalise_columns(parse(raw, cfg["format"]), cfg["rename"])
+    validate(name, df, cfg["required_columns"])
+    df = add_metadata(df, cfg["url"], ingested_at)
+    path = write_bronze_file(name, df, ingested_at)
+    load_to_warehouse(name, df)
+    log.info("[%s] loaded %d rows (bronze file: %s)", name, df.height, path)
+    return df.height
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument("--source", choices=[*SOURCES, "all"], default="all")
+    args = parser.parse_args(argv)
+
+    names = list(SOURCES) if args.source == "all" else [args.source]
+    ingested_at = datetime.now(timezone.utc)
+    failures: list[str] = []
+    for name in names:
+        try:
+            process_source(name, ingested_at)
+        except Exception:
+            log.exception("[%s] failed", name)
+            failures.append(name)
+
+    if failures:
+        log.error("Failed sources: %s", ", ".join(failures))
+        return 1
+    log.info("All %d source(s) ingested successfully", len(names))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+</script>
+
+<script type="text/plain" id="tpl-ingestion_init">
+# Makes `ingestion` an importable package so pytest can run: from ingestion.extract_load import ...
+</script>
+
+<script type="text/plain" id="tpl-test_extract_load">
+"""Unit tests for pure functions in ingestion/extract_load.py (no network, no database)."""
+from datetime import datetime, timezone
+
+import polars as pl
+import pytest
+
+from ingestion.extract_load import SOURCES, add_metadata, normalise_columns, validate
+
+
+def test_normalise_columns_applies_fred_rename():
+    df = pl.DataFrame({"observation_date": ["2024-01-02"], "DCOILBRENTEU": ["77.5"]})
+    out = normalise_columns(df, SOURCES["brent_daily"]["rename"])
+    assert out.columns == ["date", "value"]
+
+
+def test_normalise_columns_lowercases_and_snake_cases():
+    df = pl.DataFrame({"Series Type": ["level"], "RON95": ["2.05"]})
+    out = normalise_columns(df, {})
+    assert out.columns == ["series_type", "ron95"]
+
+
+def test_validate_raises_on_missing_columns():
+    df = pl.DataFrame({"date": ["2024-01-02"]})
+    with pytest.raises(ValueError, match="missing required columns"):
+        validate("brent_daily", df, ["date", "value"])
+
+
+def test_validate_raises_on_empty_extract():
+    df = pl.DataFrame(schema={"date": pl.Utf8, "value": pl.Utf8})
+    with pytest.raises(ValueError, match="empty"):
+        validate("brent_daily", df, ["date", "value"])
+
+
+def test_add_metadata_appends_audit_columns():
+    df = pl.DataFrame({"date": ["2024-01-02"]})
+    ingested_at = datetime(2024, 1, 3, 7, 0, tzinfo=timezone.utc)
+    out = add_metadata(df, "https://example.com/data.csv", ingested_at)
+    assert out.columns == ["date", "_ingested_at", "_source_url"]
+    assert out["_ingested_at"][0] == ingested_at.isoformat()
+    assert out["_source_url"][0] == "https://example.com/data.csv"
+
+
+@pytest.mark.parametrize("name", list(SOURCES))
+def test_every_source_declares_required_config(name):
+    cfg = SOURCES[name]
+    assert {"description", "url", "format", "rename", "required_columns"} <= set(cfg)
+    assert cfg["url"].startswith("https://")
+    assert cfg["format"] in {"csv", "parquet"}
+</script>
+
+<script type="text/plain" id="tpl-requirements">
+# Runtime dependencies for ingestion (installed into the Airflow image and your local venv).
+# dbt is installed separately (isolated venv in Docker; `pip install dbt-postgres==1.9.0` locally).
+polars>=1.20,<2.0
+requests>=2.32,<3.0
+psycopg2-binary>=2.9,<3.0
+</script>
+
+<script type="text/plain" id="tpl-envexample">
+# Copy to .env (git-ignored). Dev-only credentials: never commit real secrets.
+WAREHOUSE_HOST=localhost
+WAREHOUSE_PORT=5432
+WAREHOUSE_USER=de_user
+WAREHOUSE_PASSWORD=de_password
+WAREHOUSE_DB=energy_dw
+
+# Linux/macOS only: set to the output of `id -u` so bind-mounted files are writable.
+AIRFLOW_UID=50000
+</script>
+
+<script type="text/plain" id="tpl-gitignore">
+# Secrets & local environments
+.env
+.venv/
+
+# Data lake: Bronze files are reproducible from the sources
+data/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# dbt
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+logs/
+
+# Airflow (local runs)
+airflow.cfg
+*.db
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Power BI: commit the .pbit template + screenshots, not the data-heavy .pbix
+*.pbix
+</script>
+
+<script type="text/plain" id="tpl-dockerignore">
+.git
+.github
+.venv
+.env
+data
+logs
+dbt/target
+dbt/dbt_packages
+dbt/logs
+powerbi
+docs
+**/__pycache__
+**/.pytest_cache
+</script>
+
+<script type="text/plain" id="tpl-dockerfile">
+# Custom Airflow image: Airflow 3 + project code + dbt in an isolated virtualenv.
+# Pinned tags were current at time of writing; bump to the latest 3.x patch if unavailable.
+FROM apache/airflow:3.0.2-python3.11
+
+# --- dbt in its own venv: avoids dependency conflicts with Airflow's pinned packages ---
+USER root
+RUN python -m venv /opt/dbt_venv \
+    && /opt/dbt_venv/bin/pip install --no-cache-dir dbt-postgres==1.9.0 \
+    && chown -R airflow:root /opt/dbt_venv
+USER airflow
+
+# --- Ingestion dependencies, constrained so pip never upgrades/downgrades Airflow ---
+COPY requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir "apache-airflow==${AIRFLOW_VERSION}" -r /tmp/requirements.txt
+
+# --- Project code: bind-mounted in local dev, baked in for the GHCR image ---
+COPY --chown=airflow:root dags/ /opt/airflow/dags/
+COPY --chown=airflow:root ingestion/ /opt/airflow/ingestion/
+COPY --chown=airflow:root dbt/ /opt/airflow/dbt/
+
+ENV DBT_PROFILES_DIR=/opt/airflow/dbt \
+    DATA_DIR=/opt/airflow/data
+</script>
+
+<script type="text/plain" id="tpl-compose">
+# Local stack: PostgreSQL warehouse + Airflow (standalone: api-server, scheduler, dag-processor).
+# Start:  docker compose up -d --build      Stop: docker compose down      Reset: docker compose down -v
+services:
+  warehouse:
+    image: postgres:16
+    container_name: energy_warehouse
+    environment:
+      POSTGRES_USER: ${WAREHOUSE_USER:-de_user}
+      POSTGRES_PASSWORD: ${WAREHOUSE_PASSWORD:-de_password}
+      POSTGRES_DB: ${WAREHOUSE_DB:-energy_dw}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/init-warehouse.sql:/docker-entrypoint-initdb.d/init-warehouse.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${WAREHOUSE_USER:-de_user} -d ${WAREHOUSE_DB:-energy_dw}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  airflow:
+    build: .
+    image: my-energy-pulse:local
+    container_name: energy_airflow
+    command: standalone
+    user: "${AIRFLOW_UID:-50000}:0"
+    depends_on:
+      warehouse:
+        condition: service_healthy
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${WAREHOUSE_USER:-de_user}:${WAREHOUSE_PASSWORD:-de_password}@warehouse:5432/airflow_meta
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DEFAULT_TIMEZONE: Asia/Kuala_Lumpur
+      WAREHOUSE_HOST: warehouse
+      WAREHOUSE_PORT: "5432"
+      WAREHOUSE_USER: ${WAREHOUSE_USER:-de_user}
+      WAREHOUSE_PASSWORD: ${WAREHOUSE_PASSWORD:-de_password}
+      WAREHOUSE_DB: ${WAREHOUSE_DB:-energy_dw}
+      DBT_PROFILES_DIR: /opt/airflow/dbt
+      DATA_DIR: /opt/airflow/data
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./ingestion:/opt/airflow/ingestion
+      - ./dbt:/opt/airflow/dbt
+      - ./data:/opt/airflow/data
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+</script>
+
+<script type="text/plain" id="tpl-initsql">
+-- Executed ONCE by the official postgres image on first start (empty pgdata volume).
+-- Runs connected to POSTGRES_DB (energy_dw) as POSTGRES_USER (de_user).
+-- If you change WAREHOUSE_DB in .env, update the GRANT CONNECT line below.
+
+-- Separate metadata database keeps Airflow's internal state out of the warehouse
+CREATE DATABASE airflow_meta;
+
+-- Medallion schemas
+CREATE SCHEMA IF NOT EXISTS bronze;
+CREATE SCHEMA IF NOT EXISTS silver;
+CREATE SCHEMA IF NOT EXISTS gold;
+
+-- Least-privilege, read-only role for Power BI (dev password only)
+CREATE ROLE bi_reader WITH LOGIN PASSWORD 'bi_reader_pw';
+GRANT CONNECT ON DATABASE energy_dw TO bi_reader;
+GRANT USAGE ON SCHEMA gold TO bi_reader;
+GRANT SELECT ON ALL TABLES IN SCHEMA gold TO bi_reader;
+-- Tables dbt creates later in gold are automatically readable by bi_reader
+ALTER DEFAULT PRIVILEGES IN SCHEMA gold GRANT SELECT ON TABLES TO bi_reader;
+</script>
+
+<script type="text/plain" id="tpl-dag">
+"""Weekly Malaysia Energy Pulse pipeline.
+
+Bronze (Python ingestion, 4 parallel tasks) -> dbt source freshness -> dbt build
+(seeds + Silver views + Gold tables + 30+ data tests).
+
+Runs every Thursday 07:00 MYT, after Wednesday's weekly APM fuel price announcement.
+"""
+from __future__ import annotations
+
+from datetime import timedelta
+
+import pendulum
+from airflow.providers.standard.operators.bash import BashOperator
+from airflow.sdk import DAG
+
+INGESTION_SCRIPT = "/opt/airflow/ingestion/extract_load.py"
+DBT_DIR = "/opt/airflow/dbt"
+DBT_BIN = "/opt/dbt_venv/bin/dbt"
+SOURCES = ["fuelprice", "brent_daily", "usdmyr_daily", "cpi_division"]
+
+default_args = {
+    "owner": "data-engineering",
+    "retries": 2,
+    "retry_delay": timedelta(minutes=5),
+    "retry_exponential_backoff": True,
+    "execution_timeout": timedelta(minutes=30),
+}
+
+with DAG(
+    dag_id="energy_pulse_weekly",
+    description="Oil-to-pump pass-through pipeline: Bronze -> Silver -> Gold",
+    schedule="0 7 * * 4",
+    start_date=pendulum.datetime(2025, 1, 1, tz="Asia/Kuala_Lumpur"),
+    catchup=False,
+    max_active_runs=1,
+    default_args=default_args,
+    tags=["energy", "malaysia", "dbt", "portfolio"],
+    doc_md=__doc__,
+) as dag:
+    ingest_tasks = [
+        BashOperator(
+            task_id=f"ingest_{source}",
+            bash_command=f"python {INGESTION_SCRIPT} --source {source}",
+        )
+        for source in SOURCES
+    ]
+
+    dbt_deps = BashOperator(
+        task_id="dbt_deps",
+        bash_command=f"cd {DBT_DIR} && {DBT_BIN} deps",
+    )
+
+    dbt_source_freshness = BashOperator(
+        task_id="dbt_source_freshness",
+        bash_command=f"cd {DBT_DIR} && {DBT_BIN} source freshness",
+    )
+
+    dbt_build = BashOperator(
+        task_id="dbt_build",
+        bash_command=f"cd {DBT_DIR} && {DBT_BIN} build",
+    )
+
+    ingest_tasks >> dbt_deps >> dbt_source_freshness >> dbt_build
+</script>
+
+<script type="text/plain" id="tpl-ci">
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.11"
+
+jobs:
+  lint-and-unit-test:
+    name: Lint (Flake8 + SQLFluff) & unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt flake8==7.1.1 sqlfluff==3.3.0 pytest==8.3.4
+
+      - name: Flake8 (Python style & errors)
+        run: flake8 ingestion dags tests
+
+      - name: SQLFluff (dbt SQL style)
+        run: sqlfluff lint dbt/models
+
+      - name: Pytest (unit tests)
+        run: python -m pytest -q
+
+  dbt-build:
+    name: Ingest + dbt build on ephemeral Postgres
+    needs: lint-and-unit-test
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: de_user
+          POSTGRES_PASSWORD: de_password
+          POSTGRES_DB: energy_dw
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U de_user -d energy_dw"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      WAREHOUSE_HOST: localhost
+      WAREHOUSE_PORT: "5432"
+      WAREHOUSE_USER: de_user
+      WAREHOUSE_PASSWORD: de_password
+      WAREHOUSE_DB: energy_dw
+      DATA_DIR: ./data
+      DBT_PROFILES_DIR: ${{ github.workspace }}/dbt
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt dbt-postgres==1.9.0
+
+      - name: Ingest all sources into Bronze
+        run: python ingestion/extract_load.py --source all
+
+      - name: dbt deps
+        working-directory: dbt
+        run: dbt deps
+
+      - name: dbt source freshness
+        working-directory: dbt
+        run: dbt source freshness
+
+      - name: dbt build (seeds + models + tests)
+        working-directory: dbt
+        run: dbt build
+
+      - name: Upload dbt artifacts (manifest, run results)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dbt-target
+          path: dbt/target/
+          retention-days: 7
+
+  deploy-image:
+    name: Build & push Docker image to GHCR
+    needs: dbt-build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compute lowercase image name (GHCR requires lowercase)
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+</script>
+
+<script type="text/plain" id="tpl-flake8">
+[flake8]
+max-line-length = 100
+extend-ignore = E203, W503
+exclude =
+    .git,
+    __pycache__,
+    .venv,
+    data,
+    logs,
+    dbt/dbt_packages,
+    dbt/target
+</script>
+
+<script type="text/plain" id="tpl-sqlfluff">
+[sqlfluff]
+dialect = postgres
+templater = jinja
+max_line_length = 120
+# AM04: allow select * in CTEs | ST06: column order | RF04: keywords as identifiers (date, index, value)
+exclude_rules = AM04, ST06, RF04
+
+[sqlfluff:indentation]
+tab_space_size = 4
+
+[sqlfluff:templater:jinja]
+apply_dbt_builtins = True
+
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.functions]
+extended_capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.literals]
+capitalisation_policy = lower
+
+[sqlfluff:rules:convention.casting_style]
+preferred_type_casting_style = cast
+</script>
+
+<script type="text/plain" id="tpl-dbt_project">
+name: energy_pulse
+version: "1.0.0"
+config-version: 2
+profile: energy_pulse
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  litres_per_barrel: 158.987
+  cpi_transport_division: "07"
+  date_spine_start: "1987-01-01"
+
+models:
+  energy_pulse:
+    staging:
+      +schema: silver
+      +materialized: view
+    marts:
+      +schema: gold
+      +materialized: table
+
+seeds:
+  energy_pulse:
+    +schema: silver
+    cpi_division_lookup:
+      +column_types:
+        division: varchar(10)
+        division_name: varchar(120)
+</script>
+
+<script type="text/plain" id="tpl-profiles">
+# Credentials come from environment variables, so this file is safe to commit.
+# Locally the defaults match docker-compose; in Docker/CI the env vars override them.
+energy_pulse:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('WAREHOUSE_HOST', 'localhost') }}"
+      port: "{{ env_var('WAREHOUSE_PORT', '5432') | as_number }}"
+      user: "{{ env_var('WAREHOUSE_USER', 'de_user') }}"
+      password: "{{ env_var('WAREHOUSE_PASSWORD', 'de_password') }}"
+      dbname: "{{ env_var('WAREHOUSE_DB', 'energy_dw') }}"
+      schema: silver
+      threads: 4
+</script>
+
+<script type="text/plain" id="tpl-packages">
+packages:
+  - package: dbt-labs/dbt_utils
+    version: [">=1.3.0", "<2.0.0"]
+</script>
+
+<script type="text/plain" id="tpl-macro_schema">
+{#-
+  By default dbt builds custom schemas as <target_schema>_<custom_schema> (e.g. silver_gold).
+  This override makes +schema: gold land in exactly `gold`, matching the medallion contract.
+-#}
+{% macro generate_schema_name(custom_schema_name, node) -%}
+    {%- if custom_schema_name is none -%}
+        {{ target.schema }}
+    {%- else -%}
+        {{ custom_schema_name | trim }}
+    {%- endif -%}
+{%- endmacro %}
+</script>
+
+<script type="text/plain" id="tpl-seed_cpi">
+division,division_name
+overall,All Groups (Headline CPI)
+01,Food & Beverages
+02,Alcoholic Beverages & Tobacco
+03,Clothing & Footwear
+04,"Housing, Water, Electricity, Gas & Other Fuels"
+05,"Furnishings, Household Equipment & Routine Household Maintenance"
+06,Health
+07,Transport
+08,Information & Communication
+09,"Recreation, Sport & Culture"
+10,Education
+11,Restaurants & Accommodation Services
+12,Insurance & Financial Services
+13,"Personal Care, Social Protection & Miscellaneous Goods & Services"
+</script>
+
+<script type="text/plain" id="tpl-sources_yml">
+version: 2
+
+sources:
+  - name: bronze
+    description: "Raw extracts landed by ingestion/extract_load.py. All columns are TEXT."
+    schema: bronze
+    loaded_at_field: "cast(_ingested_at as timestamptz)"
+    freshness:
+      warn_after: {count: 8, period: day}
+      error_after: {count: 15, period: day}
+    tables:
+      - name: fuelprice
+        description: "data.gov.my `fuelprice`: weekly pump prices; series_type in (level, change_weekly)."
+      - name: brent_daily
+        description: "FRED DCOILBRENTEU: Brent crude spot price, USD per barrel (business days)."
+      - name: usdmyr_daily
+        description: "FRED DEXMAUS: Malaysian ringgit per 1 US dollar (business days)."
+      - name: cpi_division
+        description: "OpenDOSM `cpi_2d`: monthly CPI index by COICOP division."
+        freshness:
+          warn_after: {count: 45, period: day}
+          error_after: {count: 75, period: day}
+</script>
+
+<script type="text/plain" id="tpl-staging_yml">
+version: 2
+
+models:
+  - name: stg_fuelprice
+    description: "Weekly Malaysian pump prices in RM/litre, one row per announcement date (series_type = 'level')."
+    columns:
+      - name: price_date
+        description: "Effective date of the weekly APM price."
+        data_tests:
+          - unique
+          - not_null
+      - name: ron95_myr
+        description: "RON95 pump price (RM/litre)."
+        data_tests:
+          - not_null
+      - name: ron97_myr
+        description: "RON97 pump price (RM/litre), floating under APM."
+        data_tests:
+          - not_null
+      - name: diesel_myr
+        description: "Diesel pump price, Peninsular Malaysia (RM/litre)."
+      - name: diesel_east_myr
+        description: "Diesel pump price, Sabah, Sarawak & Labuan (RM/litre)."
+
+  - name: stg_brent_daily
+    description: "Daily Brent crude spot price; FRED missing-value markers removed."
+    columns:
+      - name: price_date
+        data_tests:
+          - unique
+          - not_null
+      - name: brent_usd_per_bbl
+        description: "Brent spot price, USD per barrel."
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 300
+
+  - name: stg_usdmyr_daily
+    description: "Daily USD/MYR exchange rate (ringgit per 1 US dollar)."
+    columns:
+      - name: price_date
+        data_tests:
+          - unique
+          - not_null
+      - name: myr_per_usd
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 2
+              max_value: 6
+
+  - name: stg_cpi_division
+    description: "Monthly CPI index by division (2010 = 100 base as published by DOSM)."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [cpi_month, cpi_division]
+    columns:
+      - name: cpi_month
+        data_tests:
+          - not_null
+      - name: cpi_division
+        data_tests:
+          - relationships:
+              to: ref('cpi_division_lookup')
+              field: division
+              config:
+                severity: warn
+</script>
+
+<script type="text/plain" id="tpl-stg_fuelprice">
+with source as (
+    select * from {{ source('bronze', 'fuelprice') }}
+),
+
+renamed as (
+    select
+        cast(left("date", 10) as date) as price_date,
+        cast(nullif(ron95, '') as numeric(6, 2)) as ron95_myr,
+        cast(nullif(ron97, '') as numeric(6, 2)) as ron97_myr,
+        cast(nullif(diesel, '') as numeric(6, 2)) as diesel_myr,
+        cast(nullif(diesel_eastmsia, '') as numeric(6, 2)) as diesel_east_myr,
+        cast(_ingested_at as timestamptz) as ingested_at
+    from source
+    where series_type = 'level'
+),
+
+deduplicated as (
+    select
+        *,
+        row_number() over (
+            partition by price_date
+            order by ingested_at desc
+        ) as row_num
+    from renamed
+)
+
+select
+    price_date,
+    ron95_myr,
+    ron97_myr,
+    diesel_myr,
+    diesel_east_myr,
+    ingested_at
+from deduplicated
+where row_num = 1
+</script>
+
+<script type="text/plain" id="tpl-stg_brent">
+with source as (
+    select * from {{ source('bronze', 'brent_daily') }}
+)
+
+select
+    cast(left("date", 10) as date) as price_date,
+    cast(value as numeric(10, 2)) as brent_usd_per_bbl
+from source
+-- FRED marks missing observations with '.' (older files) or an empty value
+where
+    value is not null
+    and value not in ('', '.')
+</script>
+
+<script type="text/plain" id="tpl-stg_usdmyr">
+with source as (
+    select * from {{ source('bronze', 'usdmyr_daily') }}
+)
+
+select
+    cast(left("date", 10) as date) as price_date,
+    cast(value as numeric(10, 4)) as myr_per_usd
+from source
+where
+    value is not null
+    and value not in ('', '.')
+</script>
+
+<script type="text/plain" id="tpl-stg_cpi">
+with source as (
+    select * from {{ source('bronze', 'cpi_division') }}
+)
+
+select
+    cast(left("date", 10) as date) as cpi_month,
+    cast(division as varchar(10)) as cpi_division,
+    cast("index" as numeric(8, 2)) as cpi_index
+from source
+where "index" is not null
+</script>
+
+<script type="text/plain" id="tpl-marts_yml">
+version: 2
+
+models:
+  - name: dim_date
+    description: "Calendar dimension, one row per day from var('date_spine_start') to one year ahead."
+    columns:
+      - name: date_key
+        description: "Surrogate key in YYYYMMDD integer format."
+        data_tests:
+          - unique
+          - not_null
+      - name: date_day
+        data_tests:
+          - unique
+
+  - name: dim_cpi_division
+    description: "CPI division names (COICOP 2-digit) from the cpi_division_lookup seed."
+    columns:
+      - name: cpi_division
+        data_tests:
+          - unique
+          - not_null
+
+  - name: fct_fuel_price_weekly
+    description: "Grain: one row per fuel product per weekly price announcement."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [price_date, fuel_product]
+    columns:
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: fuel_product
+        description: "Degenerate dimension."
+        data_tests:
+          - accepted_values:
+              values: ["RON95", "RON97", "Diesel (Peninsular)", "Diesel (East Malaysia)"]
+      - name: price_myr_per_litre
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0.5
+              max_value: 10
+
+  - name: fct_market_daily
+    description: "Grain: one row per trading day with both a Brent price and a USD/MYR rate."
+    columns:
+      - name: price_date
+        data_tests:
+          - unique
+          - not_null
+      - name: date_key
+        data_tests:
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+
+  - name: fct_cpi_monthly
+    description: "Grain: one row per CPI division per month, with YoY inflation."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [cpi_month, cpi_division]
+    columns:
+      - name: cpi_division
+        data_tests:
+          - relationships:
+              to: ref('dim_cpi_division')
+              field: cpi_division
+              config:
+                severity: warn
+
+  - name: mart_energy_pass_through_monthly
+    description: >
+      Grain: one row per month. Wide, BI-ready table joining crude cost (RM/litre), pump prices,
+      spreads over crude and Transport CPI. Spread = pump price - crude cost; a proxy that bundles
+      refining, logistics, margins, taxes and subsidies.
+    columns:
+      - name: month_start
+        data_tests:
+          - unique
+          - not_null
+</script>
+
+<script type="text/plain" id="tpl-dim_date">
+with spine as (
+    select cast(day_ts as date) as date_day
+    from generate_series(
+        cast('{{ var("date_spine_start") }}' as date),
+        cast(current_date + interval '1 year' as date),
+        interval '1 day'
+    ) as day_ts
+)
+
+select
+    cast(to_char(date_day, 'YYYYMMDD') as integer) as date_key,
+    date_day,
+    cast(extract(year from date_day) as integer) as calendar_year,
+    cast(extract(quarter from date_day) as integer) as calendar_quarter,
+    cast(extract(month from date_day) as integer) as month_number,
+    to_char(date_day, 'Mon') as month_name,
+    cast(date_trunc('month', date_day) as date) as month_start,
+    cast(extract(isodow from date_day) as integer) as iso_day_of_week,
+    extract(isodow from date_day) in (6, 7) as is_weekend
+from spine
+</script>
+
+<script type="text/plain" id="tpl-dim_cpi">
+select
+    division as cpi_division,
+    division_name,
+    division = 'overall' as is_overall
+from {{ ref('cpi_division_lookup') }}
+</script>
+
+<script type="text/plain" id="tpl-fct_fuel">
+with prices as (
+    select * from {{ ref('stg_fuelprice') }}
+),
+
+unpivoted as (
+    select
+        price_date,
+        'RON95' as fuel_product,
+        ron95_myr as price_myr_per_litre
+    from prices
+    union all
+    select
+        price_date,
+        'RON97' as fuel_product,
+        ron97_myr as price_myr_per_litre
+    from prices
+    union all
+    select
+        price_date,
+        'Diesel (Peninsular)' as fuel_product,
+        diesel_myr as price_myr_per_litre
+    from prices
+    union all
+    select
+        price_date,
+        'Diesel (East Malaysia)' as fuel_product,
+        diesel_east_myr as price_myr_per_litre
+    from prices
+)
+
+select
+    cast(to_char(price_date, 'YYYYMMDD') as integer) as date_key,
+    price_date,
+    fuel_product,
+    price_myr_per_litre,
+    price_myr_per_litre - lag(price_myr_per_litre) over (
+        partition by fuel_product
+        order by price_date
+    ) as wow_change_myr
+from unpivoted
+where price_myr_per_litre is not null
+</script>
+
+<script type="text/plain" id="tpl-fct_market">
+with brent as (
+    select * from {{ ref('stg_brent_daily') }}
+),
+
+fx as (
+    select * from {{ ref('stg_usdmyr_daily') }}
+)
+
+select
+    cast(to_char(brent.price_date, 'YYYYMMDD') as integer) as date_key,
+    brent.price_date,
+    brent.brent_usd_per_bbl,
+    fx.myr_per_usd,
+    round(brent.brent_usd_per_bbl * fx.myr_per_usd, 2) as brent_myr_per_bbl,
+    round(
+        brent.brent_usd_per_bbl * fx.myr_per_usd / {{ var('litres_per_barrel') }},
+        4
+    ) as brent_myr_per_litre
+from brent
+inner join fx on brent.price_date = fx.price_date
+</script>
+
+<script type="text/plain" id="tpl-fct_cpi">
+with cpi as (
+    select * from {{ ref('stg_cpi_division') }}
+)
+
+select
+    cast(to_char(cpi_month, 'YYYYMMDD') as integer) as date_key,
+    cpi_month,
+    cpi_division,
+    cpi_index,
+    -- lag(12) assumes a complete monthly series per division (true for DOSM CPI)
+    round(
+        100.0 * (
+            cpi_index
+            / nullif(lag(cpi_index, 12) over (partition by cpi_division order by cpi_month), 0)
+            - 1
+        ),
+        2
+    ) as yoy_inflation_pct
+from cpi
+</script>
+
+<script type="text/plain" id="tpl-mart_pass">
+with market as (
+    select
+        cast(date_trunc('month', price_date) as date) as month_start,
+        avg(brent_usd_per_bbl) as avg_brent_usd,
+        avg(myr_per_usd) as avg_myr_per_usd,
+        avg(brent_myr_per_litre) as avg_crude_cost_myr_per_litre
+    from {{ ref('fct_market_daily') }}
+    group by 1
+),
+
+pump as (
+    select
+        cast(date_trunc('month', price_date) as date) as month_start,
+        avg(case when fuel_product = 'RON95' then price_myr_per_litre end) as avg_ron95_myr,
+        avg(case when fuel_product = 'RON97' then price_myr_per_litre end) as avg_ron97_myr,
+        avg(case when fuel_product = 'Diesel (Peninsular)' then price_myr_per_litre end)
+            as avg_diesel_myr
+    from {{ ref('fct_fuel_price_weekly') }}
+    group by 1
+),
+
+transport_cpi as (
+    select
+        cpi_month as month_start,
+        cpi_index as cpi_transport_index,
+        yoy_inflation_pct as cpi_transport_yoy_pct
+    from {{ ref('fct_cpi_monthly') }}
+    where cpi_division = '{{ var("cpi_transport_division") }}'
+)
+
+select
+    cast(to_char(pump.month_start, 'YYYYMMDD') as integer) as date_key,
+    pump.month_start,
+    round(market.avg_brent_usd, 2) as avg_brent_usd,
+    round(market.avg_myr_per_usd, 4) as avg_myr_per_usd,
+    round(market.avg_crude_cost_myr_per_litre, 4) as avg_crude_cost_myr_per_litre,
+    round(pump.avg_ron95_myr, 3) as avg_ron95_myr,
+    round(pump.avg_ron97_myr, 3) as avg_ron97_myr,
+    round(pump.avg_diesel_myr, 3) as avg_diesel_myr,
+    round(pump.avg_ron97_myr - market.avg_crude_cost_myr_per_litre, 4) as ron97_spread_over_crude_myr,
+    round(pump.avg_diesel_myr - market.avg_crude_cost_myr_per_litre, 4) as diesel_spread_over_crude_myr,
+    round(pump.avg_ron97_myr - pump.avg_ron95_myr, 3) as ron97_ron95_gap_myr,
+    transport_cpi.cpi_transport_index,
+    transport_cpi.cpi_transport_yoy_pct
+from pump
+left join market on pump.month_start = market.month_start
+left join transport_cpi on pump.month_start = transport_cpi.month_start
+</script>
+
+<script type="text/plain" id="tpl-test_ron97">
+-- Singular test: RON97 should never be cheaper than RON95 in the same week.
+-- dbt fails the test if this query returns any rows.
+select
+    price_date,
+    ron95_myr,
+    ron97_myr
+from {{ ref('stg_fuelprice') }}
+where ron97_myr < ron95_myr
+</script>
+
+<script type="text/plain" id="tpl-dax">
+// Create a dedicated "_Measures" table (Home > Enter data > empty table) and add these.
+// Mark dim_date as a date table on dim_date[date_day] first.
+
+Avg Brent (USD/bbl) =
+AVERAGE ( mart_energy_pass_through_monthly[avg_brent_usd] )
+
+Avg USD/MYR =
+AVERAGE ( mart_energy_pass_through_monthly[avg_myr_per_usd] )
+
+Crude Cost (RM/L) =
+AVERAGE ( mart_energy_pass_through_monthly[avg_crude_cost_myr_per_litre] )
+
+Avg RON95 (RM/L) =
+AVERAGE ( mart_energy_pass_through_monthly[avg_ron95_myr] )
+
+Avg RON97 (RM/L) =
+AVERAGE ( mart_energy_pass_through_monthly[avg_ron97_myr] )
+
+Avg Diesel (RM/L) =
+AVERAGE ( mart_energy_pass_through_monthly[avg_diesel_myr] )
+
+RON97 Spread over Crude (RM/L) =
+[Avg RON97 (RM/L)] - [Crude Cost (RM/L)]
+
+Diesel Spread over Crude (RM/L) =
+[Avg Diesel (RM/L)] - [Crude Cost (RM/L)]
+
+Crude Share of RON97 Price % =
+DIVIDE ( [Crude Cost (RM/L)], [Avg RON97 (RM/L)] )
+
+Brent MoM % =
+VAR _curr = [Avg Brent (USD/bbl)]
+VAR _prev = CALCULATE ( [Avg Brent (USD/bbl)], DATEADD ( dim_date[date_day], -1, MONTH ) )
+RETURN DIVIDE ( _curr - _prev, _prev )
+
+RON97 MoM % =
+VAR _curr = [Avg RON97 (RM/L)]
+VAR _prev = CALCULATE ( [Avg RON97 (RM/L)], DATEADD ( dim_date[date_day], -1, MONTH ) )
+RETURN DIVIDE ( _curr - _prev, _prev )
+
+RON97 YoY % =
+VAR _curr = [Avg RON97 (RM/L)]
+VAR _prev = CALCULATE ( [Avg RON97 (RM/L)], SAMEPERIODLASTYEAR ( dim_date[date_day] ) )
+RETURN DIVIDE ( _curr - _prev, _prev )
+
+Transport CPI YoY % =
+DIVIDE ( AVERAGE ( mart_energy_pass_through_monthly[cpi_transport_yoy_pct] ), 100 )
+
+Latest Fuel Price Date =
+CALCULATE ( MAX ( fct_fuel_price_weekly[price_date] ), REMOVEFILTERS () )
+
+Latest RON97 (RM/L) =
+VAR _latest = [Latest Fuel Price Date]
+RETURN
+    CALCULATE (
+        AVERAGE ( fct_fuel_price_weekly[price_myr_per_litre] ),
+        REMOVEFILTERS ( dim_date ),
+        fct_fuel_price_weekly[fuel_product] = "RON97",
+        fct_fuel_price_weekly[price_date] = _latest
+    )
+</script>
+
+<script type="text/plain" id="tpl-readme">
+# Malaysia Energy Pulse: Oil-to-Pump Price Pass-Through Pipeline
+
+![CI](https://github.com/<your-github-username>/my-energy-pulse/actions/workflows/ci.yml/badge.svg)
+
+An end-to-end ELT pipeline that measures how global crude oil prices and the ringgit
+pass through to Malaysian pump prices (RON95, RON97, diesel) and transport inflation.
+
+## Business problem
+Malaysia floats RON97 weekly under the Automatic Pricing Mechanism (APM), rationalised
+Peninsular diesel subsidies in June 2024 and moved RON95 to targeted subsidies (BUDI95).
+Downstream O&G pricing teams, bank economists and policy analysts need an automated,
+tested view of:
+- How much of a Brent / USD-MYR move reaches the pump, and how fast?
+- How the pump-price spread over crude cost changed after subsidy reforms
+- How fuel price changes show up in Transport CPI
+
+## Architecture
+![Architecture](docs/architecture.png)
+
+| Layer          | Tool                          | Output                                         |
+|----------------|-------------------------------|------------------------------------------------|
+| Ingestion      | Python, requests, Polars      | Parquet in `data/bronze/`, `bronze.*` tables   |
+| Warehouse      | PostgreSQL 16 (Docker)        | `bronze` -> `silver` -> `gold` schemas         |
+| Transformation | dbt-postgres 1.9              | Staging views, star-schema marts, 30+ tests    |
+| Orchestration  | Apache Airflow 3              | Weekly DAG (Thu 07:00 MYT)                     |
+| CI/CD          | GitHub Actions                | Lint, unit tests, dbt build, image -> GHCR     |
+| BI             | Power BI                      | 3-page dashboard on `gold`                     |
+
+## Data sources
+| Source                 | Publisher                 | Frequency |
+|------------------------|---------------------------|-----------|
+| `fuelprice`            | data.gov.my               | Weekly    |
+| `cpi_2d`               | OpenDOSM                  | Monthly   |
+| `DCOILBRENTEU` (Brent) | U.S. EIA via FRED         | Daily     |
+| `DEXMAUS` (USD/MYR)    | Federal Reserve via FRED  | Daily     |
+
+## Run it locally (Windows PowerShell)
+```powershell
+Copy-Item .env.example .env
+docker compose up -d --build
+docker compose logs airflow | Select-String "password"
+```
+Open http://localhost:8080, log in as `admin` and trigger `energy_pulse_weekly`.
+Connect Power BI to `localhost:5432 / energy_dw` with the read-only `bi_reader` role.
+
+## Data model (Gold)
+![dbt lineage](docs/dbt_lineage.png)
+- `fct_fuel_price_weekly`: one row per fuel product per weekly announcement
+- `fct_market_daily`: one row per trading day (Brent x USD/MYR, crude cost RM/litre)
+- `fct_cpi_monthly`: one row per CPI division per month, with YoY inflation
+- `mart_energy_pass_through_monthly`: wide, BI-ready monthly table
+- `dim_date`, `dim_cpi_division`
+
+## Dashboard
+![Executive overview](powerbi/screenshots/overview.png)
+
+## Engineering decisions
+- **Bronze as TEXT + immutable Parquet:** raw data is never lost; typing errors surface in dbt, not at load time.
+- **Idempotent loads:** each run truncates and reloads Bronze in a single transaction; schema drift triggers a controlled rebuild.
+- **dbt in an isolated virtualenv** inside the Airflow image to avoid dependency conflicts.
+- **Least privilege:** Power BI uses a read-only role that can only see `gold`.
+
+## Caveats
+"Spread over crude" is a proxy that bundles refining, logistics, margins, taxes and subsidies.
+It is not a measure of retailer profit.
+
+## What I'd do next
+- Incremental dbt models and snapshots (SCD2) for price history
+- Add a BigQuery target and compare cost/performance with Postgres
+- Data contracts and alerting (Slack/email) on test failures
+</script>
+
+<script type="text/plain" id="tpl-resume">
+MALAYSIA ENERGY PULSE | Python, Polars, PostgreSQL, dbt, Airflow, Docker, GitHub Actions, Power BI
+
+- Engineered an end-to-end ELT pipeline ingesting 4 public sources (data.gov.my, OpenDOSM, FRED)
+  with Python/Polars into a PostgreSQL medallion warehouse (Bronze/Silver/Gold), orchestrated
+  weekly by Apache Airflow running in Docker Compose.
+
+- Modelled a Kimball star schema in dbt (12 models, 30+ data tests, source freshness checks),
+  replacing manual spreadsheet refreshes of fuel, FX and CPI data with an automated, tested
+  weekly build.
+
+- Built a GitHub Actions CI/CD workflow (Flake8, SQLFluff, pytest, dbt build on an ephemeral
+  Postgres service, Docker image publish to GHCR) that gates every merge to main.
+
+- Delivered a 3-page Power BI dashboard quantifying how Brent crude and USD/MYR movements pass
+  through to RON97/diesel pump prices and Transport CPI, connected via a least-privilege
+  read-only role.
+</script>
+
+<script type="text/plain" id="tpl-linkedin">
+I just shipped my first end-to-end data engineering project: Malaysia Energy Pulse.
+
+The question: when Brent crude or the ringgit moves, how much of it reaches the pump,
+and how fast does it show up in transport inflation?
+
+What I built:
+- Python + Polars ingestion from data.gov.my, OpenDOSM and FRED
+- PostgreSQL medallion warehouse (Bronze -> Silver -> Gold)
+- dbt star schema with 30+ automated data tests
+- Apache Airflow DAG in Docker, running every Thursday after the weekly fuel price update
+- GitHub Actions CI/CD: lint, unit tests, dbt build and a Docker image on every push
+- Power BI dashboard on top of the Gold layer
+
+One thing I learned: handling schema drift from a public API taught me more about
+idempotent pipelines than any tutorial.
+
+[Insert your most interesting finding from the dashboard here, with a screenshot.]
+
+Repo + architecture diagram in the comments. Feedback from data engineers is very welcome!
+
+#DataEngineering #dbt #ApacheAirflow #PowerBI #OpenData #Malaysia
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------------------------------------------------------
+     Helpers
+  --------------------------------------------------------------- */
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  function escapeHtml(str) {
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  /* ---------------------------------------------------------------
+     Storage (localStorage with in-memory fallback for sandboxed iframes)
+  --------------------------------------------------------------- */
+  var STORAGE_KEY = 'energyPulseGuide.v1';
+  var THEME_KEY = 'energyPulseGuide.theme';
+  var storage = (function () {
+    var mem = {};
+    var ok = false;
+    try {
+      var probe = '__energy_pulse_probe__';
+      window.localStorage.setItem(probe, '1');
+      window.localStorage.removeItem(probe);
+      ok = true;
+    } catch (e) { ok = false; }
+    return {
+      persistent: ok,
+      get: function (k) {
+        if (ok) { try { return window.localStorage.getItem(k); } catch (e) { /* fall through */ } }
+        return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null;
+      },
+      set: function (k, v) {
+        mem[k] = v;
+        if (ok) { try { window.localStorage.setItem(k, v); } catch (e) { /* ignore quota */ } }
+      },
+      remove: function (k) {
+        delete mem[k];
+        if (ok) { try { window.localStorage.removeItem(k); } catch (e) { /* ignore */ } }
+      }
+    };
+  })();
+
+  function loadState() {
+    try {
+      var raw = storage.get(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        return { done: parsed.done || {}, notes: parsed.notes || {}, updatedAt: parsed.updatedAt || null };
+      }
+    } catch (e) { /* corrupted: start fresh */ }
+    return { done: {}, notes: {}, updatedAt: null };
+  }
+  var state = loadState();
+
+  function saveState() {
+    state.updatedAt = new Date().toISOString();
+    storage.set(STORAGE_KEY, JSON.stringify(state));
+    renderSaveStatus();
+  }
+
+  function renderSaveStatus() {
+    var el = $('#save-status');
+    if (!el) return;
+    if (!storage.persistent) { el.textContent = 'Session-only (browser storage blocked)'; return; }
+    if (!state.updatedAt) { el.textContent = 'Saved locally in this browser'; return; }
+    var d = new Date(state.updatedAt);
+    el.textContent = 'Saved ' + d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
+  /* ---------------------------------------------------------------
+     Toast, clipboard, download
+  --------------------------------------------------------------- */
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 1800);
+  }
+
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  function copyText(text) {
+    return new Promise(function (resolve) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () { resolve(true); }, function () { resolve(legacyCopy(text)); });
+      } else {
+        resolve(legacyCopy(text));
+      }
+    });
+  }
+
+  function selectElementText(el) {
+    try {
+      var range = document.createRange();
+      range.selectNodeContents(el);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } catch (e) { /* ignore */ }
+  }
+
+  function copyWithFeedback(text, btn, preEl) {
+    copyText(text).then(function (ok) {
+      if (ok) {
+        if (btn) {
+          var original = btn.getAttribute('data-label') || btn.textContent;
+          btn.setAttribute('data-label', original);
+          btn.textContent = 'Copied!';
+          setTimeout(function () { btn.textContent = original; }, 1400);
+        }
+        toast('Copied to clipboard');
+      } else {
+        if (preEl) selectElementText(preEl);
+        toast('Clipboard blocked: text selected, press Ctrl+C');
+      }
+    });
+  }
+
+  function downloadText(filename, text) {
+    try {
+      var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ---------------------------------------------------------------
+     Lightweight syntax highlighter
+  --------------------------------------------------------------- */
+  var COMMENT_PATTERNS = {
+    python: '#.*$', yaml: '#.*$', dockerfile: '#.*$', bash: '#.*$', powershell: '#.*$',
+    ini: '[#;].*$', tree: '#.*$', sql: '--.*$', dax: '(?://|--).*$'
+  };
+  var KEYWORDS = {
+    sql: /\b(select|from|where|with|as|left|inner|join|on|group|by|order|partition|over|cast|case|when|then|else|end|union|all|and|or|not|null|is|in|distinct|create|schema|table|grant|role|if|exists|database|alter|default|privileges|to|login|password|usage|connect)\b/gi,
+    python: /\b(def|return|import|from|for|in|if|elif|else|try|except|finally|raise|with|as|not|and|or|None|True|False|class|while|lambda|pass)\b/g,
+    dockerfile: /^(\s*)(FROM|RUN|COPY|USER|ENV|WORKDIR|ARG|CMD|ENTRYPOINT|EXPOSE)\b/g,
+    dax: /\b(VAR|RETURN|CALCULATE|DIVIDE|AVERAGE|MAX|DATEADD|SAMEPERIODLASTYEAR|REMOVEFILTERS|MONTH)\b/g,
+    powershell: /\b(Set-Location|Copy-Item|Select-String|Get-Location|docker|git|pip|python|dbt|flake8|sqlfluff)\b/g
+  };
+  var STRING_LANGS = { python: 1, yaml: 1, sql: 1, dax: 1, powershell: 1, bash: 1, dockerfile: 1, ini: 1 };
+
+  function plainSegment(seg, lang) {
+    var out = escapeHtml(seg);
+    var kw = KEYWORDS[lang];
+    if (kw) {
+      kw.lastIndex = 0;
+      if (lang === 'dockerfile') {
+        out = out.replace(kw, function (m, sp, word) { return sp + '<span class="tok-k">' + word + '</span>'; });
+      } else {
+        out = out.replace(kw, '<span class="tok-k">$1</span>');
+      }
+    }
+    return out;
+  }
+
+  function highlightLine(line, lang) {
+    var prefix = '';
+    if (lang === 'yaml') {
+      var km = line.match(/^(\s*(?:-\s+)?)([A-Za-z0-9_.\-+]+)(:)(?=\s|$)/);
+      if (km) {
+        prefix = escapeHtml(km[1]) + '<span class="tok-key">' + escapeHtml(km[2]) + '</span>:';
+        line = line.slice(km[0].length);
+      }
+    }
+    var parts = ['(\\{\\{.*?\\}\\}|\\{%.*?%\\}|\\{#.*?#\\})'];
+    parts.push(STRING_LANGS[lang] ? '("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\')' : '(\\b\\B)');
+    parts.push(COMMENT_PATTERNS[lang] ? '(' + COMMENT_PATTERNS[lang] + ')' : '(\\b\\B)');
+    var re = new RegExp(parts.join('|'), 'g');
+    var out = '';
+    var last = 0;
+    var m;
+    while ((m = re.exec(line)) !== null) {
+      if (m[0] === '') { re.lastIndex++; continue; }
+      out += plainSegment(line.slice(last, m.index), lang);
+      if (m[1]) out += '<span class="tok-j">' + escapeHtml(m[1]) + '</span>';
+      else if (m[2]) out += '<span class="tok-s">' + escapeHtml(m[2]) + '</span>';
+      else if (m[3]) out += '<span class="tok-c">' + escapeHtml(m[3]) + '</span>';
+      last = m.index + m[0].length;
+    }
+    out += plainSegment(line.slice(last), lang);
+    return prefix + out;
+  }
+
+  function highlight(code, lang) {
+    if (lang === 'text' || lang === 'csv' || lang === 'markdown') {
+      return code.split('\n').map(function (line) {
+        if (lang === 'markdown' && /^#{1,6}\s/.test(line)) return '<span class="tok-key">' + escapeHtml(line) + '</span>';
+        return escapeHtml(line);
+      }).join('\n');
+    }
+    var inDoc = false;
+    var inJinjaComment = false;
+    return code.split('\n').map(function (line) {
+      var trimmed = line.trim();
+      if (lang === 'python') {
+        var count = (trimmed.match(/"""/g) || []).length;
+        if (inDoc) { if (count % 2 === 1) inDoc = false; return '<span class="tok-c">' + escapeHtml(line) + '</span>'; }
+        if (trimmed.indexOf('"""') === 0) { if (count === 1) inDoc = true; return '<span class="tok-c">' + escapeHtml(line) + '</span>'; }
+      }
+      if (lang === 'sql') {
+        if (inJinjaComment) { if (trimmed.indexOf('#}') !== -1) inJinjaComment = false; return '<span class="tok-c">' + escapeHtml(line) + '</span>'; }
+        if (trimmed.indexOf('{#') === 0 && trimmed.indexOf('#}') === -1) { inJinjaComment = true; return '<span class="tok-c">' + escapeHtml(line) + '</span>'; }
+      }
+      return highlightLine(line, lang);
+    }).join('\n');
+  }
+
+  function getTemplate(id) {
+    var el = document.getElementById('tpl-' + id);
+    if (!el) return '';
+    return el.textContent.replace(/^\r?\n/, '').replace(/\s+$/, '') + '\n';
+  }
+
+  /* ---------------------------------------------------------------
+     Data: phases, files, architecture nodes, star schema, Q&A
+  --------------------------------------------------------------- */
+  var PHASES = [
+    {
+      id: 'p0', title: 'Foundations & Environment', weeks: 'Week 1',
+      goal: 'Set up a professional local dev environment and a public GitHub repo with a project charter.',
+      skills: ['Git', 'GitHub', 'Python venv', 'Docker Desktop', 'WSL 2', 'VS Code'],
+      tasks: [
+        { id: 'p0-1', text: 'Install Git, VS Code, Python 3.11 and Docker Desktop (WSL 2 backend).', hint: 'VS Code extensions: Python, dbt Power User, Docker, YAML, SQLFluff.' },
+        { id: 'p0-2', text: 'Create the public GitHub repo <code>my-energy-pulse</code> with a README, a Python <code>.gitignore</code> and an MIT license.' },
+        { id: 'p0-3', text: 'Set your Git identity and run <code>git config --global core.autocrlf input</code> to avoid CRLF problems inside containers.' },
+        { id: 'p0-4', text: 'Create a virtualenv, install <code>polars requests psycopg2-binary</code> and commit <code>requirements.txt</code>.' },
+        { id: 'p0-5', text: 'Adopt a branch workflow: <code>feature/*</code> branches and PRs into <code>main</code>, even when working solo.', hint: 'Reviewers read your commit history. Write messages like "feat(ingestion): add retry with backoff".' },
+        { id: 'p0-6', text: 'Write a one-page project charter in the README covering the problem, stakeholders, business questions, sources and KPIs.' },
+        { id: 'p0-7', text: 'Sketch the architecture in Excalidraw or draw.io and commit it as <code>docs/architecture.png</code>.' }
+      ],
+      deliverable: 'Public repo with a charter README, architecture image and a clean first commit history.',
+      hm: 'A README that opens with a business problem rather than a tool list tells me straight away that you think like an engineer who serves stakeholders.',
+      files: ['readme', 'gitignore', 'requirements', 'envexample'],
+      resources: [
+        { label: 'Pro Git book (free)', url: 'https://git-scm.com/book/en/v2' },
+        { label: 'Docker Desktop docs', url: 'https://docs.docker.com/desktop/' },
+        { label: 'DataTalksClub DE Zoomcamp (free course)', url: 'https://github.com/DataTalksClub/data-engineering-zoomcamp' }
+      ]
+    },
+    {
+      id: 'p1', title: 'Ingestion & Extraction', weeks: 'Week 2',
+      goal: 'Extract four public sources reliably with Python + Polars and land them as immutable raw files.',
+      skills: ['REST APIs', 'requests', 'Polars', 'Parquet', 'Logging', 'pytest'],
+      tasks: [
+        { id: 'p1-1', text: 'Explore each source in a notebook and document grain, columns, nulls and refresh cadence in <code>docs/data_profile.md</code>.' },
+        { id: 'p1-2', text: 'Call <code>api.data.gov.my/data-catalogue?id=fuelprice&amp;limit=5</code> to understand the JSON shape, then compare it with the bulk Parquet file.', hint: 'Explain in your README why you chose bulk files (full history in one request) over paginated API calls.' },
+        { id: 'p1-3', text: 'Implement <code>extract_load.py</code> with a config-driven <code>SOURCES</code> dict instead of copy-pasted functions.' },
+        { id: 'p1-4', text: 'Add timeouts, retries with exponential backoff and structured <code>logging</code> (no <code>print()</code>).' },
+        { id: 'p1-5', text: 'Validate every extract (required columns present, non-empty) so the pipeline fails loudly.' },
+        { id: 'p1-6', text: 'Land raw Parquet under <code>data/bronze/&lt;source&gt;/ingest_date=YYYY-MM-DD/</code> with <code>_ingested_at</code> and <code>_source_url</code> audit columns.' },
+        { id: 'p1-7', text: 'Write at least 5 <code>pytest</code> unit tests for the pure functions (no network calls in tests).' },
+        { id: 'p1-8', text: 'Stretch: backfill using the Kaggle "Brent Oil Prices" CSV, or query the Bronze Parquet directly with DuckDB.', optional: true }
+      ],
+      deliverable: '<code>python ingestion/extract_load.py --source all</code> lands four sources with tests passing.',
+      hm: 'I will ask: "What happens if the API is down or a column disappears?" Retries, validation and logging are the answer, and they need to be in the code.',
+      files: ['extract_load', 'test_extract_load', 'ingestion_init', 'requirements'],
+      resources: [
+        { label: 'data.gov.my API docs', url: 'https://developer.data.gov.my/' },
+        { label: 'Polars user guide', url: 'https://docs.pola.rs/' },
+        { label: 'FRED: Brent (DCOILBRENTEU)', url: 'https://fred.stlouisfed.org/series/DCOILBRENTEU' },
+        { label: 'FRED: USD/MYR (DEXMAUS)', url: 'https://fred.stlouisfed.org/series/DEXMAUS' }
+      ]
+    },
+    {
+      id: 'p2', title: 'Storage & Data Warehousing', weeks: 'Week 3',
+      goal: 'Run PostgreSQL in Docker, implement the Bronze load and design the Medallion + star schema contracts.',
+      skills: ['PostgreSQL', 'Docker Compose', 'Medallion', 'Kimball', 'Idempotency', 'Least privilege'],
+      tasks: [
+        { id: 'p2-1', text: 'Start PostgreSQL 16 with <code>docker compose up -d warehouse</code> and connect using DBeaver or VS Code.' },
+        { id: 'p2-2', text: 'Create the <code>bronze</code>/<code>silver</code>/<code>gold</code> schemas, the Airflow metadata DB and the read-only <code>bi_reader</code> role in <code>init-warehouse.sql</code>.' },
+        { id: 'p2-3', text: 'Load Bronze tables as TEXT columns using <code>COPY</code> (fast bulk load) inside a single transaction.' },
+        { id: 'p2-4', text: 'Make loads idempotent: run ingestion twice and prove row counts don\'t double.', hint: 'Screenshot the before/after counts. That is good interview evidence.' },
+        { id: 'p2-5', text: 'Handle schema drift: truncate-reload when columns match, drop-cascade-recreate when they change.' },
+        { id: 'p2-6', text: 'Design the star schema on paper and write the grain of every fact table in one sentence.' },
+        { id: 'p2-7', text: 'Document the medallion layer contracts (what each layer guarantees) in the README.' },
+        { id: 'p2-8', text: 'Stretch: replicate Gold to the free BigQuery sandbox, or to MotherDuck/DuckDB.', optional: true }
+      ],
+      deliverable: 'Four populated <code>bronze.*</code> tables and a documented Gold star schema design.',
+      hm: '"Define the grain of this fact table" is one of my favourite junior interview questions. Most candidates can\'t answer it. You will.',
+      files: ['compose', 'initsql', 'envexample'],
+      resources: [
+        { label: 'PostgreSQL 16 docs', url: 'https://www.postgresql.org/docs/16/' },
+        { label: 'Kimball dimensional modelling techniques', url: 'https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/' },
+        { label: 'Docker Compose docs', url: 'https://docs.docker.com/compose/' }
+      ]
+    },
+    {
+      id: 'p3', title: 'Transformation with dbt', weeks: 'Weeks 4\u20135',
+      goal: 'Build tested, documented Silver and Gold models with dbt, the core skill of analytics and data engineering.',
+      skills: ['dbt-core', 'SQL', 'Jinja', 'Data tests', 'Seeds', 'Lineage docs'],
+      tasks: [
+        { id: 'p3-1', text: 'Install <code>dbt-postgres==1.9.0</code>, scaffold the project and configure <code>profiles.yml</code> using <code>env_var()</code> only.' },
+        { id: 'p3-2', text: 'Declare Bronze sources with freshness checks in <code>_sources.yml</code> and run <code>dbt source freshness</code>.' },
+        { id: 'p3-3', text: 'Build the 4 staging (Silver) models: cast types, rename with units and deduplicate with <code>row_number()</code>.' },
+        { id: 'p3-4', text: 'Add the <code>generate_schema_name</code> macro so models land in <code>silver</code>/<code>gold</code>, not <code>silver_gold</code>.' },
+        { id: 'p3-5', text: 'Load <code>cpi_division_lookup</code> as a seed and build <code>dim_date</code> and <code>dim_cpi_division</code>.' },
+        { id: 'p3-6', text: 'Build <code>fct_fuel_price_weekly</code>, <code>fct_market_daily</code>, <code>fct_cpi_monthly</code> and <code>mart_energy_pass_through_monthly</code>.' },
+        { id: 'p3-7', text: 'Add generic tests (unique, not_null, accepted_values, relationships), <code>dbt_utils</code> tests and one singular test.' },
+        { id: 'p3-8', text: 'Describe every model and key column, run <code>dbt docs generate</code> and screenshot the lineage graph.' },
+        { id: 'p3-9', text: 'Stretch: convert <code>fct_market_daily</code> to an <b>incremental</b> model and explain the trade-off.', optional: true }
+      ],
+      deliverable: '<code>dbt build</code> passes with 12 models and 30+ tests, plus a lineage screenshot in <code>docs/</code>.',
+      hm: 'dbt appears in most Malaysian DE and analytics-engineer job ads now. Being able to explain why a test exists, and what happens when it fails, separates you from people who followed a tutorial.',
+      files: ['dbt_project', 'profiles', 'packages', 'macro_schema', 'sources_yml', 'staging_yml', 'stg_fuelprice', 'stg_brent', 'stg_usdmyr', 'stg_cpi', 'seed_cpi', 'dim_date', 'dim_cpi', 'fct_fuel', 'fct_market', 'fct_cpi', 'mart_pass', 'marts_yml', 'test_ron97'],
+      resources: [
+        { label: 'dbt docs', url: 'https://docs.getdbt.com/' },
+        { label: 'dbt best practices: project structure', url: 'https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview' },
+        { label: 'dbt_utils package', url: 'https://hub.getdbt.com/dbt-labs/dbt_utils/latest/' },
+        { label: 'dbt Learn (free courses)', url: 'https://learn.getdbt.com/' }
+      ]
+    },
+    {
+      id: 'p4', title: 'Orchestration & Containerization', weeks: 'Week 6',
+      goal: 'Automate the pipeline with an Airflow DAG and package everything with Docker.',
+      skills: ['Apache Airflow 3', 'DAG design', 'Dockerfile', 'Docker Compose', 'Retries', 'Scheduling'],
+      tasks: [
+        { id: 'p4-1', text: 'Write a <code>Dockerfile</code> that extends <code>apache/airflow</code> and installs dbt in an isolated virtualenv.' },
+        { id: 'p4-2', text: 'Add the <code>airflow</code> service to <code>docker-compose.yml</code> with a healthcheck dependency, env vars and bind mounts.' },
+        { id: 'p4-3', text: 'Write the <code>energy_pulse_weekly</code> DAG: parallel ingest tasks, then <code>dbt deps</code>, freshness and <code>dbt build</code>.' },
+        { id: 'p4-4', text: 'Configure retries, backoff, <code>catchup=False</code>, <code>max_active_runs=1</code> and the <code>Asia/Kuala_Lumpur</code> timezone.' },
+        { id: 'p4-5', text: 'Trigger the DAG and screenshot the green Graph view and a task log.' },
+        { id: 'p4-6', text: 'Break it on purpose (wrong URL), watch the retries and failure, fix it, and write up what you learned.', hint: 'Interviewers love "tell me about a time something broke".' },
+        { id: 'p4-7', text: 'Stretch: render dbt models as Airflow tasks with Astronomer Cosmos, or rebuild the DAG in Prefect or Dagster.', optional: true }
+      ],
+      deliverable: '<code>docker compose up -d --build</code> brings up a working, scheduled pipeline.',
+      hm: 'I will ask why dbt runs in a separate virtualenv. "To avoid dependency conflicts with Airflow\'s pinned packages" is a senior-sounding answer from a junior candidate.',
+      files: ['dockerfile', 'compose', 'dag', 'dockerignore'],
+      resources: [
+        { label: 'Apache Airflow docs', url: 'https://airflow.apache.org/docs/apache-airflow/stable/' },
+        { label: 'Airflow Docker image docs', url: 'https://airflow.apache.org/docs/docker-stack/' },
+        { label: 'Astronomer Cosmos (dbt in Airflow)', url: 'https://astronomer.github.io/astronomer-cosmos/' }
+      ]
+    },
+    {
+      id: 'p5', title: 'DevOps & CI/CD', weeks: 'Week 7',
+      goal: 'Run linting, tests and a full dbt build automatically on every push, and publish a Docker image.',
+      skills: ['GitHub Actions', 'Flake8', 'SQLFluff', 'Service containers', 'GHCR', 'Branch protection'],
+      tasks: [
+        { id: 'p5-1', text: 'Add <code>.flake8</code> and <code>.sqlfluff</code> configs and fix every lint issue locally (<code>sqlfluff fix dbt/models</code>).' },
+        { id: 'p5-2', text: 'Create <code>.github/workflows/ci.yml</code> with a lint and unit-test job.' },
+        { id: 'p5-3', text: 'Add a <code>dbt-build</code> job that runs ingestion and <code>dbt build</code> against an ephemeral Postgres service container.' },
+        { id: 'p5-4', text: 'Add a <code>deploy-image</code> job that builds and pushes the Docker image to GHCR on merges to <code>main</code>.' },
+        { id: 'p5-5', text: 'Protect <code>main</code>: require PRs and passing CI checks before merging.' },
+        { id: 'p5-6', text: 'Add the CI status badge to the top of your README.' },
+        { id: 'p5-7', text: 'Open a PR that fails CI, fix it in a follow-up commit and merge it.', hint: 'This leaves visible proof that you have worked through a real CI feedback loop.' },
+        { id: 'p5-8', text: 'Stretch: add <code>pre-commit</code> hooks so Flake8 and SQLFluff run before every commit.', optional: true }
+      ],
+      deliverable: 'A green CI badge, a protected main branch and a published image at <code>ghcr.io/&lt;you&gt;/my-energy-pulse</code>.',
+      hm: 'Very few graduate portfolios have working CI. A green badge plus a dbt build on an ephemeral database tells me you can join a team codebase without breaking it.',
+      files: ['ci', 'flake8', 'sqlfluff'],
+      resources: [
+        { label: 'GitHub Actions docs', url: 'https://docs.github.com/en/actions' },
+        { label: 'Service containers (Postgres)', url: 'https://docs.github.com/en/actions/use-cases-and-examples/using-containerized-services/creating-postgresql-service-containers' },
+        { label: 'SQLFluff docs', url: 'https://docs.sqlfluff.com/' }
+      ]
+    },
+    {
+      id: 'p6', title: 'BI / Consumption Layer', weeks: 'Week 8',
+      goal: 'Connect Power BI to Gold and answer the business questions, putting your BI strength to work.',
+      skills: ['Power BI', 'Data modelling', 'DAX', 'Storytelling', 'Least privilege'],
+      tasks: [
+        { id: 'p6-1', text: 'Connect Power BI Desktop to PostgreSQL (<code>localhost:5432</code>, <code>energy_dw</code>) as <code>bi_reader</code> and import only <code>gold.*</code>.' },
+        { id: 'p6-2', text: 'Mark <code>dim_date</code> as a date table and create 1:* relationships on <code>date_key</code>.' },
+        { id: 'p6-3', text: 'Create the DAX measures (crude cost, spreads, MoM %, YoY %, latest price).' },
+        { id: 'p6-4', text: 'Build the 3 pages: Executive Overview, Oil-to-Pump Pass-Through and Inflation Impact.' },
+        { id: 'p6-5', text: 'Add methodology notes (158.987 L/bbl, monthly averages, proxy caveats) and a data-lineage info button.' },
+        { id: 'p6-6', text: 'Commit a <code>.pbit</code> template, <code>measures.dax</code> and PNG screenshots to <code>powerbi/</code>.' },
+        { id: 'p6-7', text: 'Write 3 data-backed insights from the dashboard into the README.' }
+      ],
+      deliverable: 'Dashboard screenshots and written insights embedded in the README.',
+      hm: 'Most DE candidates can\'t tell me what the data means. Ending with real insights about Malaysian fuel prices shows you understand why the pipeline exists.',
+      files: ['dax'],
+      resources: [
+        { label: 'Power BI PostgreSQL connector', url: 'https://learn.microsoft.com/en-us/power-query/connectors/postgresql' },
+        { label: 'Star schema guidance for Power BI', url: 'https://learn.microsoft.com/en-us/power-bi/guidance/star-schema' },
+        { label: 'DAX reference', url: 'https://learn.microsoft.com/en-us/dax/' }
+      ]
+    },
+    {
+      id: 'p7', title: 'Polish & Job Hunt', weeks: 'Weeks 9\u201310',
+      goal: 'Package the project so recruiters and engineers understand it in 90 seconds, then start applying.',
+      skills: ['Technical writing', 'Storytelling', 'Interviewing', 'Networking'],
+      tasks: [
+        { id: 'p7-1', text: 'Finish the README: problem, architecture, stack, a 5-command quickstart, screenshots, decisions, caveats and next steps.' },
+        { id: 'p7-2', text: 'Have a friend clone and run the repo on a fresh machine, then fix every step that broke.' },
+        { id: 'p7-3', text: 'Record a 3-minute walkthrough video: architecture, DAG run, dbt docs, then the dashboard.' },
+        { id: 'p7-4', text: 'Add 3&ndash;4 metric-driven resume bullets (see the Career Kit) and pin the repo on your GitHub profile.' },
+        { id: 'p7-5', text: 'Publish a LinkedIn post with one real insight, a screenshot and the repo link.' },
+        { id: 'p7-6', text: 'Practise every interview question in the Career Kit out loud, in under 2 minutes each.' },
+        { id: 'p7-7', text: 'Apply to at least 10 roles per week and tailor the first line of your resume to each one.' }
+      ],
+      deliverable: 'A portfolio-ready repo, demo video, LinkedIn post and a steady flow of applications.',
+      hm: 'Your project is now your strongest interview topic. Steer conversations toward it. "Let me show you how I handled that in my pipeline" is a strong move.',
+      files: ['readme'],
+      resources: [
+        { label: 'GitHub profile README guide', url: 'https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-github-profile/customizing-your-profile/managing-your-profile-readme' },
+        { label: 'dbt Analytics Engineering certification', url: 'https://www.getdbt.com/certifications' }
+      ]
+    }
+  ];
+
+  var FILES = [
+    { id: 'readme', path: 'README.md', lang: 'markdown', group: 'Project root', desc: 'Portfolio README template. Fill in your GitHub username, screenshots and real insights.' },
+    { id: 'gitignore', path: '.gitignore', lang: 'bash', group: 'Project root', desc: 'Keeps secrets, data, build artefacts and .pbix files out of Git.' },
+    { id: 'dockerignore', path: '.dockerignore', lang: 'bash', group: 'Project root', desc: 'Keeps the Docker build context small and free of secrets.' },
+    { id: 'envexample', path: '.env.example', lang: 'bash', group: 'Project root', desc: 'Committed example env file. Copy it to .env (git-ignored).' },
+    { id: 'requirements', path: 'requirements.txt', lang: 'bash', group: 'Project root', desc: 'Runtime Python dependencies for ingestion.' },
+    { id: 'extract_load', path: 'ingestion/extract_load.py', lang: 'python', group: 'Ingestion', desc: 'Config-driven extract, validate, land Parquet and COPY into bronze. Retries, logging, schema-drift handling.' },
+    { id: 'ingestion_init', path: 'ingestion/__init__.py', lang: 'python', group: 'Ingestion', desc: 'Makes the ingestion folder importable for pytest.' },
+    { id: 'test_extract_load', path: 'tests/test_extract_load.py', lang: 'python', group: 'Ingestion', desc: 'pytest unit tests for pure functions. No network or database needed.' },
+    { id: 'dockerfile', path: 'Dockerfile', lang: 'dockerfile', group: 'Docker & Warehouse', desc: 'Custom Airflow 3 image with dbt in an isolated venv and project code baked in.' },
+    { id: 'compose', path: 'docker-compose.yml', lang: 'yaml', group: 'Docker & Warehouse', desc: 'PostgreSQL 16 warehouse + Airflow standalone with healthchecks and bind mounts.' },
+    { id: 'initsql', path: 'docker/init-warehouse.sql', lang: 'sql', group: 'Docker & Warehouse', desc: 'Medallion schemas, Airflow metadata DB and the read-only bi_reader role.' },
+    { id: 'dag', path: 'dags/energy_pulse_dag.py', lang: 'python', group: 'Orchestration', desc: 'Airflow 3 DAG: 4 parallel ingest tasks, then dbt deps, source freshness and dbt build.' },
+    { id: 'ci', path: '.github/workflows/ci.yml', lang: 'yaml', group: 'CI/CD', desc: 'Lint + unit tests, then ingest + dbt build on ephemeral Postgres, then push the image to GHCR.' },
+    { id: 'flake8', path: '.flake8', lang: 'ini', group: 'CI/CD', desc: 'Python lint configuration.' },
+    { id: 'sqlfluff', path: '.sqlfluff', lang: 'ini', group: 'CI/CD', desc: 'SQL lint configuration for dbt models (Postgres dialect, Jinja templater).' },
+    { id: 'dbt_project', path: 'dbt/dbt_project.yml', lang: 'yaml', group: 'dbt config', desc: 'Project config: schemas per layer, materialisations, vars and seed column types.' },
+    { id: 'profiles', path: 'dbt/profiles.yml', lang: 'yaml', group: 'dbt config', desc: 'Connection profile driven entirely by environment variables.' },
+    { id: 'packages', path: 'dbt/packages.yml', lang: 'yaml', group: 'dbt config', desc: 'dbt_utils for extra generic tests.' },
+    { id: 'macro_schema', path: 'dbt/macros/generate_schema_name.sql', lang: 'sql', group: 'dbt config', desc: 'Overrides dbt\'s default schema naming so models land in silver/gold exactly.' },
+    { id: 'seed_cpi', path: 'dbt/seeds/cpi_division_lookup.csv', lang: 'csv', group: 'dbt config', desc: 'CPI division code-to-name lookup (COICOP 2-digit).' },
+    { id: 'sources_yml', path: 'dbt/models/staging/_sources.yml', lang: 'yaml', group: 'dbt Silver', desc: 'Bronze source declarations with freshness checks.' },
+    { id: 'staging_yml', path: 'dbt/models/staging/_staging.yml', lang: 'yaml', group: 'dbt Silver', desc: 'Docs and tests for staging models.' },
+    { id: 'stg_fuelprice', path: 'dbt/models/staging/stg_fuelprice.sql', lang: 'sql', group: 'dbt Silver', desc: 'Typed, deduplicated weekly pump prices (level series only).' },
+    { id: 'stg_brent', path: 'dbt/models/staging/stg_brent_daily.sql', lang: 'sql', group: 'dbt Silver', desc: 'Typed daily Brent prices with FRED missing markers removed.' },
+    { id: 'stg_usdmyr', path: 'dbt/models/staging/stg_usdmyr_daily.sql', lang: 'sql', group: 'dbt Silver', desc: 'Typed daily USD/MYR rates.' },
+    { id: 'stg_cpi', path: 'dbt/models/staging/stg_cpi_division.sql', lang: 'sql', group: 'dbt Silver', desc: 'Typed monthly CPI by division.' },
+    { id: 'marts_yml', path: 'dbt/models/marts/_marts.yml', lang: 'yaml', group: 'dbt Gold', desc: 'Grain declarations, docs and tests for Gold models.' },
+    { id: 'dim_date', path: 'dbt/models/marts/dim_date.sql', lang: 'sql', group: 'dbt Gold', desc: 'Calendar dimension generated with generate_series.' },
+    { id: 'dim_cpi', path: 'dbt/models/marts/dim_cpi_division.sql', lang: 'sql', group: 'dbt Gold', desc: 'CPI division dimension from the seed.' },
+    { id: 'fct_fuel', path: 'dbt/models/marts/fct_fuel_price_weekly.sql', lang: 'sql', group: 'dbt Gold', desc: 'Long-format fuel price fact with week-over-week change.' },
+    { id: 'fct_market', path: 'dbt/models/marts/fct_market_daily.sql', lang: 'sql', group: 'dbt Gold', desc: 'Brent x USD/MYR, giving crude cost in RM per barrel and per litre.' },
+    { id: 'fct_cpi', path: 'dbt/models/marts/fct_cpi_monthly.sql', lang: 'sql', group: 'dbt Gold', desc: 'CPI fact with YoY inflation per division.' },
+    { id: 'mart_pass', path: 'dbt/models/marts/mart_energy_pass_through_monthly.sql', lang: 'sql', group: 'dbt Gold', desc: 'Wide monthly BI mart: crude cost, pump prices, spreads, Transport CPI.' },
+    { id: 'test_ron97', path: 'dbt/tests/assert_ron97_above_ron95.sql', lang: 'sql', group: 'dbt Gold', desc: 'Singular business-rule test.' },
+    { id: 'dax', path: 'powerbi/measures.dax', lang: 'dax', group: 'Power BI', desc: 'DAX measures for the dashboard.' }
+  ];
+  var FILE_BY_ID = {};
+  FILES.forEach(function (f) { FILE_BY_ID[f.id] = f; });
+
+  var ARCH_NODES = {
+    sources: {
+      title: 'Data sources', color: 'var(--c-muted)',
+      what: 'Free public data over HTTPS with no API keys: weekly pump prices (data.gov.my <code>fuelprice</code>), monthly CPI by division (OpenDOSM <code>cpi_2d</code>), and daily Brent and USD/MYR (FRED <code>DCOILBRENTEU</code>, <code>DEXMAUS</code>). Kaggle "Brent Oil Prices" is an optional offline backfill.',
+      tools: ['data.gov.my', 'OpenDOSM', 'FRED', 'Kaggle'],
+      output: 'Parquet & CSV files',
+      ask: 'What is the grain and refresh cadence of each source, and how do you detect when one goes stale?'
+    },
+    ingest: {
+      title: 'Python ingestion (Extract + Load)', color: 'var(--c-accent)',
+      what: 'One config-driven script downloads each source with timeouts and exponential-backoff retries, parses it with Polars, normalises column names, validates required columns, adds audit columns, writes immutable Parquet and bulk-loads Postgres via <code>COPY</code>.',
+      tools: ['Python 3.11', 'requests', 'Polars', 'psycopg2', 'pytest'],
+      output: 'data/bronze/*.parquet + bronze.* tables',
+      ask: 'Why ELT rather than ETL here? (Load raw first, transform in the warehouse with SQL/dbt, and keep Bronze replayable.)'
+    },
+    bronze: {
+      title: 'Bronze layer (raw)', color: 'var(--c-bronze)',
+      what: 'An exact copy of the source plus <code>_ingested_at</code> and <code>_source_url</code>. Every column is TEXT, so a bad value never breaks the load. Typing errors show up later in dbt where they are visible and tested. Each run is a truncate-reload in one transaction, which makes it idempotent.',
+      tools: ['PostgreSQL 16', 'Parquet', 'COPY'],
+      output: 'bronze.fuelprice, bronze.brent_daily, bronze.usdmyr_daily, bronze.cpi_division',
+      ask: 'How do you handle a source adding or renaming a column? (Schema-drift detection, then drop-cascade-recreate, and dbt rebuilds downstream.)'
+    },
+    silver: {
+      title: 'Silver layer (cleaned, conformed)', color: 'var(--c-silver)',
+      what: 'dbt staging views map 1:1 to sources. They cast types, rename columns with units (<code>ron97_myr</code>, <code>brent_usd_per_bbl</code>), filter junk rows (FRED "." markers, change series) and deduplicate with <code>row_number()</code>. There are no joins and no business logic.',
+      tools: ['dbt-core', 'SQL', 'Jinja', 'dbt tests'],
+      output: 'silver.stg_* views + cpi_division_lookup seed',
+      ask: 'Why are staging models views rather than tables? (They are cheap, always current, and only Gold needs to be fast for BI.)'
+    },
+    gold: {
+      title: 'Gold layer (star schema)', color: 'var(--c-gold)',
+      what: 'Kimball-style dimensions and facts with a declared grain, plus one wide monthly mart for Power BI. Derived metrics include crude cost per litre, spreads over crude, week-over-week change and YoY inflation. More than 30 tests cover uniqueness, relationships, accepted values, value ranges and business rules.',
+      tools: ['dbt-core', 'dbt_utils', 'Kimball'],
+      output: 'gold.dim_date, gold.dim_cpi_division, gold.fct_*, gold.mart_energy_pass_through_monthly',
+      ask: 'What is the grain of fct_fuel_price_weekly? (One row per fuel product per weekly price announcement.)'
+    },
+    powerbi: {
+      title: 'Power BI (consumption)', color: 'var(--c-warn)',
+      what: 'Import-mode connection with the read-only <code>bi_reader</code> role, which can only see <code>gold</code>. DAX is kept to presentation measures; all heavy logic stays in tested dbt SQL. The report has three pages: Executive Overview, Pass-Through and Inflation Impact.',
+      tools: ['Power BI Desktop', 'DAX', 'PostgreSQL connector'],
+      output: '.pbit template + screenshots',
+      ask: 'Why not calculate the spread in DAX? (It belongs in version-controlled, tested SQL that every consumer can reuse.)'
+    },
+    airflow: {
+      title: 'Apache Airflow (orchestration)', color: 'var(--c-accent2)',
+      what: 'The <code>energy_pulse_weekly</code> DAG runs every Thursday at 07:00 MYT, after the Wednesday APM fuel price update. Four ingest tasks run in parallel, then <code>dbt deps</code>, <code>dbt source freshness</code> and <code>dbt build</code>. Settings: retries with exponential backoff, a 30-minute timeout, <code>catchup=False</code> and <code>max_active_runs=1</code>.',
+      tools: ['Airflow 3', 'BashOperator', 'LocalExecutor', 'pendulum'],
+      output: 'Scheduled, observable, retryable runs',
+      ask: 'What does catchup do, and why is it off here? (It would backfill every missed interval since start_date. Our full-refresh sources don\'t need that.)'
+    },
+    git: {
+      title: 'Git + GitHub', color: 'var(--c-muted)',
+      what: 'Feature branches, small commits with conventional messages, and PRs into a protected <code>main</code>. The repo history itself shows how you work.',
+      tools: ['Git', 'GitHub', 'Branch protection'],
+      output: 'Reviewed, versioned code',
+      ask: 'Walk me through how a change gets from your laptop to "production".'
+    },
+    cicd: {
+      title: 'GitHub Actions CI/CD', color: 'var(--c-success)',
+      what: 'On every push and PR, three jobs run in order. (1) Flake8, SQLFluff and pytest. (2) Spin up an ephemeral Postgres service container, run real ingestion, then <code>dbt source freshness</code> and <code>dbt build</code>. (3) On <code>main</code> only, build and push the Docker image to GHCR with layer caching.',
+      tools: ['GitHub Actions', 'Flake8', 'SQLFluff', 'pytest', 'Docker Buildx', 'GHCR'],
+      output: 'Green badge + versioned image (latest, git SHA)',
+      ask: 'Why run dbt build in CI against a throwaway database? (It catches broken SQL and failing data tests before they reach main.)'
+    }
+  };
+
+  var STAR = [
+    { name: 'dim_date', type: 'dim', grain: 'One row per calendar day', cols: [['date_key', 'PK'], ['date_day', ''], ['calendar_year', ''], ['calendar_quarter', ''], ['month_number', ''], ['month_name', ''], ['month_start', ''], ['is_weekend', '']] },
+    { name: 'dim_cpi_division', type: 'dim', grain: 'One row per CPI division', cols: [['cpi_division', 'PK'], ['division_name', ''], ['is_overall', '']] },
+    { name: 'fct_fuel_price_weekly', type: 'fct', grain: 'Fuel product \u00d7 weekly announcement', cols: [['date_key', 'FK'], ['price_date', ''], ['fuel_product', 'DD'], ['price_myr_per_litre', ''], ['wow_change_myr', '']] },
+    { name: 'fct_market_daily', type: 'fct', grain: 'One row per trading day', cols: [['date_key', 'FK'], ['price_date', ''], ['brent_usd_per_bbl', ''], ['myr_per_usd', ''], ['brent_myr_per_bbl', ''], ['brent_myr_per_litre', '']] },
+    { name: 'fct_cpi_monthly', type: 'fct', grain: 'CPI division \u00d7 month', cols: [['date_key', 'FK'], ['cpi_month', ''], ['cpi_division', 'FK'], ['cpi_index', ''], ['yoy_inflation_pct', '']] },
+    { name: 'mart_energy_pass_through_monthly', type: 'mart', grain: 'One row per month (wide, BI-ready)', cols: [['date_key', 'FK'], ['month_start', ''], ['avg_brent_usd', ''], ['avg_myr_per_usd', ''], ['avg_crude_cost_myr_per_litre', ''], ['avg_ron95/97/diesel_myr', ''], ['ron97_spread_over_crude_myr', ''], ['diesel_spread_over_crude_myr', ''], ['ron97_ron95_gap_myr', ''], ['cpi_transport_index / yoy_pct', '']] }
+  ];
+
+  var QA = [
+    { q: 'Walk me through your pipeline end to end.', a: 'Every Thursday at 7am MYT, Airflow runs four parallel Python tasks. They pull weekly fuel prices from data.gov.my, CPI from OpenDOSM, and Brent and USD/MYR from FRED. Each task validates the schema, writes an immutable Parquet snapshot and bulk-loads a TEXT Bronze table in Postgres. dbt then builds typed Silver staging views and a Gold star schema, and runs over 30 tests. Power BI reads only Gold through a read-only role. GitHub Actions lints, tests and runs the full dbt build on every PR, and publishes a Docker image when changes merge to main.' },
+    { q: 'Why a medallion architecture? What goes in each layer?', a: 'It separates concerns and makes failures debuggable. Bronze is raw and replayable: if a transformation bug is found, I can rebuild everything without re-calling the APIs. Silver is cleaned and typed with a 1:1 mapping to sources. Gold holds business logic in a star schema with a declared grain. Each layer has a contract, so consumers know what to expect.' },
+    { q: 'ETL or ELT, and why?', a: 'ELT. I load raw data first and transform inside the warehouse with SQL and dbt. That keeps transformations version-controlled, testable and documented, takes advantage of the warehouse\'s compute, and lets me change business logic without re-extracting. Python only handles extraction plus light normalisation such as column names, with no business rules.' },
+    { q: 'How is your pipeline idempotent?', a: 'Running it twice gives the same result. Bronze loads truncate and reload inside a single transaction, so a failure rolls back rather than leaving half-loaded data. Staging models deduplicate with row_number() on the natural key. Gold tables are rebuilt deterministically by dbt. I tested this by running ingestion twice and confirming the row counts did not change.' },
+    { q: 'What happens if a source adds or renames a column?', a: 'Two safeguards. First, validation checks required columns and fails loudly if one disappears, so nothing silently loads bad data. Second, if the column set changes but required columns are still present, the loader logs a schema-drift warning and recreates the Bronze table. Because Bronze is all TEXT, the load succeeds, and dbt models or tests show exactly what needs updating downstream.' },
+    { q: 'Which dbt tests did you write, and what happens when one fails?', a: 'Generic tests: unique and not_null on keys, accepted_values on fuel_product, relationships from facts to dim_date. dbt_utils tests: unique_combination_of_columns for composite grains and accepted_range for plausible prices (for example, Brent between 0 and 300 USD). One singular business-rule test: RON97 must never be cheaper than RON95. dbt build stops downstream models when an upstream test fails, so bad data never reaches Power BI. Some relationship tests are set to warn severity because they are informative rather than critical.' },
+    { q: 'Why does dbt run in a separate virtualenv inside the Airflow image?', a: 'Airflow pins many Python dependencies, and dbt has its own pins. Installing both in one environment often causes resolver conflicts or subtle breakage. An isolated venv at /opt/dbt_venv avoids this, and I call that dbt binary from the DAG. It is the pattern recommended by tools such as Astronomer Cosmos.' },
+    { q: 'Define the grain of fct_fuel_price_weekly. Why does grain matter?', a: 'One row per fuel product per weekly price announcement. Grain determines which aggregations are valid and prevents double-counting when joining. I enforce it with a unique_combination_of_columns test on (price_date, fuel_product).' },
+    { q: 'How would this change if the data were 1,000\u00d7 bigger?', a: 'Move Bronze to object storage (S3 or GCS) as partitioned Parquet. Switch to a columnar cloud warehouse such as BigQuery or Snowflake, which dbt supports with a profile change. Make large facts incremental models with merge strategies. Use incremental extraction with watermarks instead of full snapshots. Run Airflow with a distributed executor such as Celery or Kubernetes. Add monitoring and alerting. The architecture stays the same; the components scale.' },
+    { q: 'How does your CI/CD protect main?', a: 'main is branch-protected, so changes arrive through PRs that must pass CI. CI runs Flake8, SQLFluff and pytest, then spins up a throwaway Postgres, runs real ingestion and executes dbt build, which includes every data test. Only after merging to main does the deploy job build and push a Docker image to GHCR, tagged with latest and the commit SHA for traceability.' },
+    { q: 'Your background is BI. Why data engineering?', a: 'In BI I kept running into the same problem: dashboards are only as reliable as the data underneath, and much of my time went into fixing upstream data by hand. I wanted to own that upstream layer properly, with automated pipelines, tests and version control. This project shows the full path. The BI background also helps, because I design Gold tables around how analysts will actually use them.' }
+  ];
+
+  var TOTAL_TASKS = PHASES.reduce(function (n, p) { return n + p.tasks.length; }, 0);
+  var SECTION_TITLES = {
+    overview: 'Overview', project: 'Project & Datasets', architecture: 'Architecture', roadmap: 'Roadmap & Checklist',
+    repo: 'Repo Structure', code: 'Code Templates', powerbi: 'Power BI Layer', career: 'Career Kit'
+  };
+
+  /* ---------------------------------------------------------------
+     Theme
+  --------------------------------------------------------------- */
+  function applyThemeIcons() {
+    var dark = document.documentElement.getAttribute('data-theme') !== 'light';
+    $('#icon-sun').style.display = dark ? '' : 'none';
+    $('#icon-moon').style.display = dark ? 'none' : '';
+  }
+  function toggleTheme() {
+    var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    storage.set(THEME_KEY, next);
+    applyThemeIcons();
+  }
+
+  /* ---------------------------------------------------------------
+     Sidebar (mobile drawer)
+  --------------------------------------------------------------- */
+  function openSidebar() { $('#sidebar').classList.add('open'); $('#overlay').hidden = false; }
+  function closeSidebar() { $('#sidebar').classList.remove('open'); $('#overlay').hidden = true; }
+
+  /* ---------------------------------------------------------------
+     Routing
+  --------------------------------------------------------------- */
+  var currentSection = null;
+  function showSection(sec) {
+    if (!SECTION_TITLES[sec]) sec = 'overview';
+    $$('[data-section]').forEach(function (s) { s.hidden = s.getAttribute('data-section') !== sec; });
+    $$('[data-nav]').forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-nav') === sec); });
+    $('#topbar-title').textContent = SECTION_TITLES[sec];
+    if (currentSection !== sec) window.scrollTo(0, 0);
+    currentSection = sec;
+    closeSidebar();
+  }
+
+  function route(explicit) {
+    var raw = explicit;
+    if (!raw) { try { raw = decodeURIComponent((window.location.hash || '').slice(1)); } catch (e) { raw = ''; } }
+    raw = raw || 'overview';
+    var parts = raw.split(':');
+    var sec = parts[0];
+    var sub = parts[1];
+    showSection(sec);
+    if (sec === 'roadmap' && sub) focusPhase(sub, parts[2]);
+    if (sec === 'code' && sub && FILE_BY_ID[sub]) showFile(sub);
+  }
+
+  function navigate(target) {
+    var changed = false;
+    try {
+      if (window.location.hash !== '#' + target) { window.location.hash = target; changed = true; }
+    } catch (e) { changed = false; }
+    if (!changed) route(target);
+  }
+
+  /* ---------------------------------------------------------------
+     Code blocks
+  --------------------------------------------------------------- */
+  function buildCodeBlock(container) {
+    var id = container.getAttribute('data-codeblock');
+    var lang = container.getAttribute('data-lang') || 'text';
+    var title = container.getAttribute('data-title') || id;
+    var code = getTemplate(id);
+    container.className = 'codeblock';
+    container.innerHTML =
+      '<div class="code-head"><span class="mono truncate">' + escapeHtml(title) + '</span>' +
+      '<button class="btn btn-sm" type="button">Copy</button></div>' +
+      '<pre class="code capped"><code>' + highlight(code, lang) + '</code></pre>';
+    var btn = container.querySelector('button');
+    var pre = container.querySelector('pre');
+    btn.addEventListener('click', function () { copyWithFeedback(code, btn, pre); });
+  }
+
+  /* ---------------------------------------------------------------
+     Code viewer
+  --------------------------------------------------------------- */
+  var currentFileId = FILES[0].id;
+  function renderFileList() {
+    var list = $('#file-list');
+    var select = $('#file-select');
+    var groups = [];
+    var byGroup = {};
+    FILES.forEach(function (f) {
+      if (!byGroup[f.group]) { byGroup[f.group] = []; groups.push(f.group); }
+      byGroup[f.group].push(f);
+    });
+    var html = '';
+    var opts = '';
+    groups.forEach(function (g) {
+      html += '<div class="text-xs muted font-semibold uppercase tracking-wider px-2 pt-3 pb-1">' + escapeHtml(g) + '</div>';
+      opts += '<optgroup label="' + escapeHtml(g) + '">';
+      byGroup[g].forEach(function (f) {
+        html += '<button type="button" class="file-btn mono" data-file="' + f.id + '" title="' + escapeHtml(f.path) + '">' + escapeHtml(f.path) + '</button>';
+        opts += '<option value="' + f.id + '">' + escapeHtml(f.path) + '</option>';
+      });
+      opts += '</optgroup>';
+    });
+    list.innerHTML = html;
+    select.innerHTML = opts;
+    select.addEventListener('change', function () { navigate('code:' + select.value); });
+
+    var idx = $('#repo-file-index');
+    idx.innerHTML = FILES.map(function (f) {
+      return '<button type="button" class="chip mono" style="cursor:pointer" data-goto="code:' + f.id + '">' + escapeHtml(f.path.split('/').pop()) + '</button>';
+    }).join('');
+  }
+
+  function showFile(id) {
+    var f = FILE_BY_ID[id];
+    if (!f) return;
+    currentFileId = id;
+    var code = getTemplate(id);
+    $('#file-group').textContent = f.group;
+    $('#file-lang').textContent = f.lang;
+    $('#file-path').textContent = f.path;
+    $('#file-desc').textContent = f.desc;
+    $('#viewer-title').textContent = f.path;
+    $('#viewer-code').innerHTML = '<code>' + highlight(code, f.lang) + '</code>';
+    $$('.file-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-file') === id); });
+    $('#file-select').value = id;
+  }
+
+  function stepFile(delta) {
+    var i = FILES.findIndex(function (f) { return f.id === currentFileId; });
+    var next = FILES[(i + delta + FILES.length) % FILES.length];
+    navigate('code:' + next.id);
+  }
+
+  /* ---------------------------------------------------------------
+     Roadmap
+  --------------------------------------------------------------- */
+  var openPhases = {};
+  function phaseStats(ph) {
+    var done = ph.tasks.filter(function (t) { return !!state.done[t.id]; }).length;
+    return { done: done, total: ph.tasks.length, pct: Math.round((done / ph.tasks.length) * 100) };
+  }
+
+  function renderRoadmap() {
+    var wrap = $('#roadmap-list');
+    var firstIncomplete = PHASES.find(function (p) { var s = phaseStats(p); return s.done < s.total; });
+    if (Object.keys(openPhases).length === 0 && firstIncomplete) openPhases[firstIncomplete.id] = true;
+
+    wrap.innerHTML = PHASES.map(function (ph, i) {
+      var s = phaseStats(ph);
+      var tasksHtml = ph.tasks.map(function (t) {
+        var checked = !!state.done[t.id];
+        return '<label class="task' + (checked ? ' done' : '') + '" id="task-' + t.id + '">' +
+          '<input type="checkbox" data-task="' + t.id + '"' + (checked ? ' checked' : '') + '>' +
+          '<span class="min-w-0"><span class="task-text text-sm">' + t.text + (t.optional ? ' <span class="chip chip-warn" style="font-size:11px;padding:1px 8px">stretch</span>' : '') + '</span>' +
+          (t.hint ? '<span class="block text-xs muted mt-1">' + t.hint + '</span>' : '') + '</span></label>';
+      }).join('');
+      var filesHtml = ph.files.map(function (fid) {
+        var f = FILE_BY_ID[fid];
+        return f ? '<button type="button" class="chip mono" style="cursor:pointer" data-goto="code:' + fid + '">' + escapeHtml(f.path.split('/').pop()) + '</button>' : '';
+      }).join('');
+      var resHtml = ph.resources.map(function (r) {
+        return '<li><a href="' + r.url + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(r.label) + '</a></li>';
+      }).join('');
+      var skills = ph.skills.map(function (sk) { return '<span class="chip">' + escapeHtml(sk) + '</span>'; }).join('');
+      var isOpen = !!openPhases[ph.id];
+      return '<article class="panel phase' + (isOpen ? ' open' : '') + '" id="phase-' + ph.id + '">' +
+        '<button type="button" class="phase-head" data-toggle-phase="' + ph.id + '" aria-expanded="' + isOpen + '">' +
+          '<span class="phase-num' + (s.done === s.total ? ' complete' : '') + '" data-phase-badge="' + ph.id + '">' + (s.done === s.total ? '&#10003;' : i) + '</span>' +
+          '<span class="min-w-0 flex-1">' +
+            '<span class="block text-xs muted">Phase ' + i + ' &middot; ' + ph.weeks + '</span>' +
+            '<span class="block font-bold text-base sm:text-lg leading-snug">' + escapeHtml(ph.title) + '</span>' +
+            '<span class="flex items-center gap-2 mt-2"><span class="progress-track flex-1" style="max-width:220px;height:6px"><span class="progress-fill block" data-phase-bar="' + ph.id + '" style="width:' + s.pct + '%"></span></span>' +
+            '<span class="text-xs mono muted" data-phase-count="' + ph.id + '">' + s.done + '/' + s.total + '</span></span>' +
+          '</span>' +
+          '<svg class="icon chev muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>' +
+        '</button>' +
+        '<div class="phase-body px-4 sm:px-5 pb-5"' + (isOpen ? '' : ' hidden') + '>' +
+          '<p class="text-sm"><b>Goal:</b> ' + ph.goal + '</p>' +
+          '<div class="flex flex-wrap gap-2 mt-3">' + skills + '</div>' +
+          '<div class="mt-4 space-y-1">' + tasksHtml + '</div>' +
+          '<div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mt-4">' +
+            '<div class="callout callout-tip text-sm"><div class="callout-title">Deliverable</div>' + ph.deliverable + '</div>' +
+            '<div class="callout callout-hm text-sm"><div class="callout-title">Hiring manager lens</div>' + ph.hm + '</div>' +
+          '</div>' +
+          '<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">' +
+            '<div><div class="text-xs font-semibold muted uppercase tracking-wider mb-2">Starter files</div><div class="flex flex-wrap gap-2">' + filesHtml + '</div></div>' +
+            '<div><div class="text-xs font-semibold muted uppercase tracking-wider mb-2">Resources</div><ul class="text-sm list-disc pl-5 space-y-1">' + resHtml + '</ul></div>' +
+          '</div>' +
+          '<div class="mt-4"><label class="text-xs font-semibold muted uppercase tracking-wider" for="notes-' + ph.id + '">My notes (autosaved)</label>' +
+          '<textarea class="notes mt-2" id="notes-' + ph.id + '" data-notes="' + ph.id + '" placeholder="Blockers, links, lessons learned, interview talking points...">' + escapeHtml(state.notes[ph.id] || '') + '</textarea></div>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  function setPhaseOpen(id, open) {
+    var art = $('#phase-' + id);
+    if (!art) return;
+    openPhases[id] = open;
+    if (!open) delete openPhases[id];
+    art.classList.toggle('open', open);
+    art.querySelector('.phase-body').hidden = !open;
+    art.querySelector('.phase-head').setAttribute('aria-expanded', String(open));
+  }
+
+  function focusPhase(id, taskId) {
+    setPhaseOpen(id, true);
+    setTimeout(function () {
+      var target = taskId ? $('#task-' + taskId) : $('#phase-' + id);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: taskId ? 'center' : 'start' });
+        if (taskId) { target.classList.remove('flash'); void target.offsetWidth; target.classList.add('flash'); }
+      }
+    }, 60);
+  }
+
+  /* ---------------------------------------------------------------
+     Progress
+  --------------------------------------------------------------- */
+  function updateProgress() {
+    var done = PHASES.reduce(function (n, p) { return n + phaseStats(p).done; }, 0);
+    var pct = TOTAL_TASKS ? Math.round((done / TOTAL_TASKS) * 100) : 0;
+    var phasesDone = PHASES.filter(function (p) { var s = phaseStats(p); return s.done === s.total; }).length;
+
+    $('#sb-progress-bar').style.width = pct + '%';
+    $('#sb-progress-text').textContent = pct + '%';
+    $('#sb-progress-sub').textContent = done + ' of ' + TOTAL_TASKS + ' tasks';
+    $('#topbar-progress').textContent = pct + '%';
+    $('#ring').setAttribute('stroke-dashoffset', String(326.73 * (1 - pct / 100)));
+    $('#ring-text').textContent = pct + '%';
+    $('#ov-count').textContent = done + ' / ' + TOTAL_TASKS + ' tasks';
+    $('#ov-phases').textContent = phasesDone + ' of ' + PHASES.length + ' phases complete';
+
+    PHASES.forEach(function (ph, i) {
+      var s = phaseStats(ph);
+      var bar = document.querySelector('[data-phase-bar="' + ph.id + '"]');
+      var cnt = document.querySelector('[data-phase-count="' + ph.id + '"]');
+      var badge = document.querySelector('[data-phase-badge="' + ph.id + '"]');
+      if (bar) bar.style.width = s.pct + '%';
+      if (cnt) cnt.textContent = s.done + '/' + s.total;
+      if (badge) { badge.classList.toggle('complete', s.done === s.total); badge.innerHTML = s.done === s.total ? '&#10003;' : String(i); }
+    });
+
+    var tl = $('#ov-timeline');
+    tl.innerHTML = PHASES.map(function (ph, i) {
+      var s = phaseStats(ph);
+      var status = s.done === s.total ? '<span class="chip chip-success">Done</span>' : (s.done > 0 ? '<span class="chip chip-accent">In progress</span>' : '<span class="chip">Not started</span>');
+      return '<button type="button" class="panel2 p-3 text-left" style="cursor:pointer" data-goto="roadmap:' + ph.id + '">' +
+        '<div class="flex items-center justify-between gap-2"><span class="text-xs muted">Phase ' + i + ' &middot; ' + ph.weeks + '</span>' + status + '</div>' +
+        '<div class="font-semibold text-sm mt-1">' + escapeHtml(ph.title) + '</div>' +
+        '<div class="progress-track mt-2" style="height:5px"><div class="progress-fill" style="width:' + s.pct + '%"></div></div></button>';
+    }).join('');
+
+    var next = null;
+    var nextPhase = null;
+    var nextIndex = 0;
+    PHASES.some(function (ph, i) {
+      var t = ph.tasks.find(function (task) { return !state.done[task.id]; });
+      if (t) { next = t; nextPhase = ph; nextIndex = i; return true; }
+      return false;
+    });
+    var btn = $('#next-btn');
+    if (next) {
+      $('#next-task').innerHTML = next.text;
+      $('#next-phase').textContent = 'Phase ' + nextIndex + ': ' + nextPhase.title;
+      btn.setAttribute('data-goto', 'roadmap:' + nextPhase.id + ':' + next.id);
+      btn.textContent = 'Go to task';
+    } else {
+      $('#next-task').textContent = 'Every task is complete. Time to ship it and start applying!';
+      $('#next-phase').textContent = 'Head to the Career Kit for resume bullets and interview prep.';
+      btn.setAttribute('data-goto', 'career');
+      btn.textContent = 'Open Career Kit';
+    }
+  }
+
+  /* ---------------------------------------------------------------
+     Architecture details & star schema
+  --------------------------------------------------------------- */
+  function selectArchNode(key) {
+    var n = ARCH_NODES[key];
+    if (!n) return;
+    $$('.arch-node').forEach(function (g) { g.classList.toggle('selected', g.getAttribute('data-node') === key); });
+    $('#arch-detail').innerHTML =
+      '<div class="flex flex-wrap items-center gap-2"><span class="layer-dot" style="background:' + n.color + '"></span><span class="font-bold text-lg">' + n.title + '</span></div>' +
+      '<p class="text-sm mt-2">' + n.what + '</p>' +
+      '<div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4 text-sm">' +
+        '<div class="panel2 p-3"><div class="text-xs muted uppercase tracking-wider font-semibold mb-1">Tools</div><div class="flex flex-wrap gap-1">' + n.tools.map(function (t) { return '<span class="chip">' + escapeHtml(t) + '</span>'; }).join('') + '</div></div>' +
+        '<div class="panel2 p-3"><div class="text-xs muted uppercase tracking-wider font-semibold mb-1">Output</div><div class="mono text-xs">' + escapeHtml(n.output) + '</div></div>' +
+        '<div class="panel2 p-3"><div class="text-xs muted uppercase tracking-wider font-semibold mb-1">Interviewers will ask</div><div>' + n.ask + '</div></div>' +
+      '</div>';
+  }
+
+  function renderStar() {
+    var colors = { dim: 'var(--c-accent)', fct: 'var(--c-gold)', mart: 'var(--c-accent2)' };
+    var labels = { dim: 'Dimension', fct: 'Fact', mart: 'BI mart' };
+    $('#star-schema').innerHTML = STAR.map(function (t) {
+      return '<div class="panel p-4" style="border-top:3px solid ' + colors[t.type] + '">' +
+        '<div class="flex items-center justify-between gap-2"><span class="mono font-bold text-sm break-all">' + t.name + '</span><span class="chip" style="color:' + colors[t.type] + '">' + labels[t.type] + '</span></div>' +
+        '<div class="text-xs muted mt-1 mb-2">Grain: ' + escapeHtml(t.grain) + '</div>' +
+        t.cols.map(function (c) {
+          var badge = c[1] ? '<span class="chip ' + (c[1] === 'PK' ? 'chip-accent' : (c[1] === 'FK' ? 'chip-warn' : '')) + '" style="font-size:11px;padding:0 7px">' + c[1] + '</span>' : '';
+          return '<div class="star-col"><span class="mono">' + escapeHtml(c[0]) + '</span>' + badge + '</div>';
+        }).join('') + '</div>';
+    }).join('');
+  }
+
+  function renderQA() {
+    $('#qa-list').innerHTML = QA.map(function (item, i) {
+      return '<details class="qa"' + (i === 0 ? ' open' : '') + '><summary><span>' + (i + 1) + '. ' + escapeHtml(item.q) + '</span></summary>' +
+        '<div class="p-4 text-sm leading-relaxed"><span class="chip chip-accent mb-2">Model answer</span><p class="mt-2">' + escapeHtml(item.a) + '</p></div></details>';
+    }).join('');
+  }
+
+  /* ---------------------------------------------------------------
+     Export / import / reset
+  --------------------------------------------------------------- */
+  function exportProgress() {
+    var payload = JSON.stringify({ app: 'energy-pulse-guide', version: 1, exportedAt: new Date().toISOString(), state: state }, null, 2);
+    var ok = downloadText('energy-pulse-progress.json', payload);
+    copyText(payload).then(function (copied) {
+      toast(ok ? 'Progress exported (downloaded' + (copied ? ' + copied' : '') + ')' : (copied ? 'Progress JSON copied to clipboard' : 'Export blocked in this view'));
+    });
+  }
+
+  function importProgress(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var data = JSON.parse(String(reader.result));
+        var s = data.state || data;
+        if (!s || typeof s.done !== 'object') throw new Error('Invalid file');
+        state = { done: s.done || {}, notes: s.notes || {}, updatedAt: null };
+        saveState();
+        renderRoadmap();
+        updateProgress();
+        toast('Progress imported');
+      } catch (e) { toast('Could not import: invalid progress file'); }
+    };
+    reader.readAsText(file);
+  }
+
+  var resetArmed = false;
+  var resetTimer = null;
+  function handleReset(btn) {
+    if (!resetArmed) {
+      resetArmed = true;
+      btn.textContent = 'Click again to confirm reset';
+      btn.classList.add('btn-danger-armed');
+      resetTimer = setTimeout(function () { resetArmed = false; btn.textContent = 'Reset progress'; btn.classList.remove('btn-danger-armed'); }, 3500);
+      return;
+    }
+    clearTimeout(resetTimer);
+    resetArmed = false;
+    btn.textContent = 'Reset progress';
+    btn.classList.remove('btn-danger-armed');
+    state = { done: {}, notes: {}, updatedAt: null };
+    storage.remove(STORAGE_KEY);
+    openPhases = {};
+    renderRoadmap();
+    updateProgress();
+    renderSaveStatus();
+    toast('Progress reset');
+  }
+
+  /* ---------------------------------------------------------------
+     Events
+  --------------------------------------------------------------- */
+  document.addEventListener('click', function (e) {
+    var nav = e.target.closest('[data-nav]');
+    if (nav) { navigate(nav.getAttribute('data-nav')); return; }
+
+    var go = e.target.closest('[data-goto]');
+    if (go) { e.preventDefault(); navigate(go.getAttribute('data-goto')); return; }
+
+    var fileBtn = e.target.closest('[data-file]');
+    if (fileBtn) { navigate('code:' + fileBtn.getAttribute('data-file')); return; }
+
+    var toggle = e.target.closest('[data-toggle-phase]');
+    if (toggle) {
+      var id = toggle.getAttribute('data-toggle-phase');
+      setPhaseOpen(id, !openPhases[id]);
+      return;
+    }
+
+    var archNode = e.target.closest('.arch-node');
+    if (archNode) { selectArchNode(archNode.getAttribute('data-node')); return; }
+
+    var act = e.target.closest('[data-action]');
+    if (!act) return;
+    var action = act.getAttribute('data-action');
+    switch (action) {
+      case 'open-sidebar': openSidebar(); break;
+      case 'close-sidebar': closeSidebar(); break;
+      case 'toggle-theme': toggleTheme(); break;
+      case 'expand-all': PHASES.forEach(function (p) { setPhaseOpen(p.id, true); }); break;
+      case 'collapse-all': PHASES.forEach(function (p) { setPhaseOpen(p.id, false); }); break;
+      case 'copy-file': copyWithFeedback(getTemplate(currentFileId), act, $('#viewer-code')); break;
+      case 'download-file': {
+        var f = FILE_BY_ID[currentFileId];
+        var ok = downloadText(f.path.split('/').pop(), getTemplate(currentFileId));
+        toast(ok ? 'Downloading ' + f.path.split('/').pop() : 'Download blocked here. Use Copy instead.');
+        break;
+      }
+      case 'prev-file': stepFile(-1); break;
+      case 'next-file': stepFile(1); break;
+      case 'export': exportProgress(); break;
+      case 'import': $('#import-file').click(); break;
+      case 'reset': handleReset(act); break;
+      default: break;
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeSidebar();
+    var node = e.target.closest && e.target.closest('.arch-node');
+    if (node && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); selectArchNode(node.getAttribute('data-node')); }
+  });
+
+  document.addEventListener('change', function (e) {
+    var cb = e.target.closest('input[data-task]');
+    if (cb) {
+      var id = cb.getAttribute('data-task');
+      if (cb.checked) state.done[id] = true; else delete state.done[id];
+      var label = cb.closest('.task');
+      if (label) label.classList.toggle('done', cb.checked);
+      saveState();
+      updateProgress();
+      return;
+    }
+    if (e.target.id === 'import-file' && e.target.files && e.target.files[0]) {
+      importProgress(e.target.files[0]);
+      e.target.value = '';
+    }
+  });
+
+  var notesTimer = null;
+  document.addEventListener('input', function (e) {
+    var ta = e.target.closest('textarea[data-notes]');
+    if (!ta) return;
+    state.notes[ta.getAttribute('data-notes')] = ta.value;
+    clearTimeout(notesTimer);
+    notesTimer = setTimeout(saveState, 400);
+  });
+
+  window.addEventListener('hashchange', function () { route(); });
+
+  /* ---------------------------------------------------------------
+     Init
+  --------------------------------------------------------------- */
+  applyThemeIcons();
+  $$('[data-codeblock]').forEach(buildCodeBlock);
+  renderFileList();
+  showFile(currentFileId);
+  renderStar();
+  renderQA();
+  renderRoadmap();
+  updateProgress();
+  selectArchNode('ingest');
+  renderSaveStatus();
+  if (!storage.persistent) $('#storage-warning').hidden = false;
+  route();
+})();
+</script>
+</body>
+</html>
